@@ -1,0 +1,72 @@
+name: truly_find_device
+description: "Find Your Device (the user asked, 2026-11-09): find a lost phone from any other device logged in to the account, see where it is and make it ring at full volume, even on silent, over the lock screen, with the app closed. TrulyFindDevice (settings, finding, answering), FindDeviceCard (Settings), FindDevicePage. In Truly One and Truly Locate. Only the account's own devices ever see each other; being found never shows its owner as online (DESIGN DECISION #2)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  truly_api_client:
+    path: ../truly_api_client
+  # The account, and its password asked before Find or Ring goes off.
+  truly_account:
+    path: ../truly_account
+  # BatterySaver: the charge sent with a place, and Unrestricted.
+  truly_battery:
+    path: ../truly_battery
+  # Where the phone is (the location permission lives there), the map,
+  # and the address near a place.
+  truly_map:
+    path: ../truly_map
+  # The full-screen viewer (Save/Share) for a photo a device sent back.
+  truly_media:
+    path: ../truly_media
+  # The notifications check on the card (find_device_checks.dart).
+  truly_permissions:
+    path: ../truly_permissions
+  # LoudRing (android/), the ring itself.
+  truly_ringtones:
+    path: ../truly_ringtones
+  truly_ui:
+    path: ../truly_ui
+  # The card's Silent ping: Truly One's Ping Secretly, to one of your own
+  # devices (2026-11-10), and the chat's own lines it comes in.
+  truly_silent_ping:
+    path: ../truly_silent_ping
+  # TrulyChat's own-signal handlers (a silent ping from your own device).
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  # The helpers are the account's trusted friends, shared with password
+  # recovery (2026-11-11).
+  truly_trusted_friends:
+    path: ../truly_trusted_friends
+  # The friends list (Truly Locate's Friends), on its own since 2026-11-11.
+  truly_friends:
+    path: ../truly_friends
+  # Truly Locate's notice on a phone asked where it is or its battery
+  # (2026-11-11).
+  truly_notifications:
+    path: ../truly_notifications
+  # No camera and no microphone here since 2026-11-16: a lost phone's photos
+  # and listening are answered by truly_locate_remote_record (FindAnswerer),
+  # only in an app that chose it; the buttons that ask stay here.
+  # Playing the clips a lost phone streams back, one after another (truly_media
+  # brings audioplayers too; named here for the direct import).
+  audioplayers: ^6.8.1
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The push that rings, the ring, and its page over the lock screen
+  # (android/). Elsewhere a device finds others but is never rung.
+  plugin:
+    platforms:
+      android:
+        package: com.trulysuite.truly_find_device
+        pluginClass: TrulyFindDevicePlugin

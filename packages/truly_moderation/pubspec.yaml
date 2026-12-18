@@ -1,0 +1,25 @@
+name: truly_moderation
+description: "Moderation for Truly's moderators (the user asked, 2026-11-25: a real moderation path for Google Play's user-generated content policy): the Reports page (filters, each report with what was reported, Take down, Suspend with a length and reason, Dismiss / Mark handled) and Settings' Moderation entry, shown only to an account the server says moderates (Users.is_moderator). serverws /api/moderation/*. No permission."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  # TrulyProfile's ServerProfile says whether this account moderates;
+  # MemberPicture and MemberProfilePage for the people in a report.
+  truly_profile:
+    path: ../truly_profile
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

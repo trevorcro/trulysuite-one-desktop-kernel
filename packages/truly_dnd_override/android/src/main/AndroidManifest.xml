@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ring through Do Not Disturb (TrulyDndOverridePlugin.kt; the user
+     asked, 2026-11-12). Do Not Disturb access, given by the user in
+     Android's settings, lets the ring lift it while it rings; vibration for
+     the ring itself. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The alarm stream raised while it rings, put back after. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- The ring runs as a short foreground service (Android 14+:
+         shortService, no extra permission), started from the push. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <application>
+        <service
+            android:name="com.trulysuite.truly_dnd_override.DndRingService"
+            android:exported="false"
+            android:foregroundServiceType="shortService"
+            tools:targetApi="34" />
+    </application>
+</manifest>

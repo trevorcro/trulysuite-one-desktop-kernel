@@ -1,0 +1,67 @@
+name: truly_notes
+description: "Truly Suite Notes (2026-12-02): plain-text notes written full screen, kept on the device as they are typed, and, only when the user chooses to sign in to their Truly profile, saved to the server (/api/notes) and brought to every device of the account. NotesPage is the whole app. No permission of its own; the network only once the user turns saving to their account on."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The look, and the full-screen editor's touch pad (TrulyTrackpadSwitch).
+  truly_ui:
+    path: ../truly_ui
+  # The optional sign-in (TrulyAccount, SignInPage) and the server calls
+  # (ApiClient, re-exported from truly_api_client).
+  truly_account:
+    path: ../truly_account
+  # The notes, kept on the device.
+  shared_preferences: ^2.5.6
+  # Scanned and signed documents (the user asked, 2026-12-06: "scan and
+  # sign documents"): the scanner (Google's on Android, Apple's VisionKit
+  # on iPhone, no camera permission on Android), the document page (sign,
+  # reorder, remove, share or save as a PDF) and the pages' PDF are
+  # truly_doc_scan's since 2026-12-13 (shared with Truly Suite Files); the
+  # pages stay kept here (NoteFiles, its pageStore).
+  truly_doc_scan:
+    path: ../truly_doc_scan
+  # Each page kept as a file.
+  path_provider: ^2.1.6
+  # A whole note as a PDF (NotePdf, Apache-2.0). 3.12, not 3.13: 3.13
+  # needs xml 7, and flutter_local_notifications' Windows part
+  # (truly_notifications, in Truly One) still needs xml 6.
+  pdf: ">=3.11.0 <3.13.0"
+  # image 4.11.0 says archive ^4.0.9 but calls decodeLazy (archive 4.4),
+  # and pdf 3.12 keeps archive under 4.1: the build failed. An image from
+  # before that call, so the two match.
+  image: ">=4.5.0 <4.11.0"
+  # Each page locked with a key of its own before it goes to the server
+  # (TrulyE2e.sealFile), as a chat's files are.
+  truly_e2e:
+    path: ../truly_e2e
+  # Photos in a note (the user asked, 2026-12-14: "Insert Photo(s)"): each
+  # made smaller first (shrinkPicture, 2048 px JPEG) and shown full screen
+  # in the one viewer (MediaViewerPage). Its photo_manager brings
+  # READ_EXTERNAL_STORAGE up to Android 12, which Notes removes in its
+  # manifest (it saves nothing to the gallery).
+  truly_media:
+    path: ../truly_media
+  # The photos picked with the system photo picker (Android's, no
+  # permission; PHPicker on iPhone; a file picker on a computer or in a
+  # browser), as the other apps pick photos.
+  image_picker: ^1.2.3
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    # A note exported as a PDF (NotePdf, the user asked, 2026-12-07): the
+    # PDF's own font has Latin letters only. Noto Sans, SIL OFL (OFL.txt).
+    - assets/fonts/NotoSans-Regular.ttf
+    - assets/fonts/NotoSans-Bold.ttf
+    - assets/fonts/OFL.txt

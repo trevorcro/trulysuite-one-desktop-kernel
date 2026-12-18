@@ -1,0 +1,34 @@
+name: truly_arcore
+description: "Google Play Services for AR (ARCore) on Android, ARKit on iPhone, for the Camera's AR sphere (the user asked, 2026-12-16: a way to tell moving the phone from turning it): the back camera's picture as a Flutter texture, where the phone is and how it is turned in every frame, and a frame as a JPEG on request. AR optional: the app installs on any phone. No cloud feature, no permission of its own (the camera's is the app's), no INTERNET."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Rotation, Vec3 and PanoramaLens: a pose is handed over in the
+  # panorama's own world and lens terms. Pure Dart and the viewer; no
+  # camera, no permission.
+  truly_panorama:
+    path: ../truly_panorama
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # android/, TrulyArCorePlugin.kt: the ARCore session, its picture drawn
+  # into a Flutter texture on a GL thread of its own, trulysuite/arcore.
+  # iPhone (2026-12-16): ios/, TrulyArCorePlugin.swift, ARKit's world
+  # tracking on the same channels (CocoaPods and SwiftPM), its picture a
+  # FlutterTexture.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_arcore
+        pluginClass: TrulyArCorePlugin
+      ios:
+        pluginClass: TrulyArCorePlugin

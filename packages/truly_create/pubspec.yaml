@@ -1,0 +1,71 @@
+name: truly_create
+description: "Create (EXPERIMENTAL, the user asked, 2026-12-09): Truly One's creator studio, a bottom pill of its own. A post made of clips (pictures, videos and text screens), trimmed, split and reordered, with music, a voice-over, text and stickers on it, captions, filters, links and a cover; drafts kept on the device; made into one video by truly_ffmpeg (pictures only in a browser and on Windows) and handed to the Feed's own composer after the one people picker (Your Feed at the top)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.6
+  # A song from the device (the system file picker; no permission), as the
+  # minimal video editor picks its song.
+  file_selector: ^1.1.0
+  # The quick look: a video clip and the music while it plays.
+  video_player: ^2.14.0
+  audioplayers: ^6.8.1
+  # Drafts kept with the account (create_cloud.dart, 2026-12-09): each
+  # file's SHA-256 (the crypto truly_media uses), and a big file sent or
+  # fetched as a stream on the one shared client (ApiClient.raw).
+  crypto: ^3.0.3
+  http: ^1.6.0
+  truly_ui:
+    path: ../truly_ui
+  # Drafts (MediaDrafts), TGA pictures for FFmpeg, timed words, the viewer,
+  # the transcriber hook, the video shrink.
+  truly_media:
+    path: ../truly_media
+  # Every FFmpeg step: cuts, filters, joins, sounds, captions.
+  truly_ffmpeg:
+    path: ../truly_ffmpeg
+  # The timeline's one filter graph (EditProject, exportProject): photo
+  # layers, sounds placed in time, cuts.
+  truly_video_editor_advanced:
+    path: ../truly_video_editor_advanced
+  # One clip's full editor.
+  truly_video_editor_minimal:
+    path: ../truly_video_editor_minimal
+  # The filters (MediaFilter) and a picture's full editor.
+  truly_photo_editor:
+    path: ../truly_photo_editor
+  # A voice-over or the music edited on its waveform.
+  truly_audio_editor:
+    path: ../truly_audio_editor
+  # A voice-over recorded (recordAudio).
+  truly_sound_recorder:
+    path: ../truly_sound_recorder
+  # Publishing: the Feed's composer, its limits, its camera and photo hooks,
+  # MediaThumb.
+  truly_broadcast:
+    path: ../truly_broadcast
+  # The one people picker with Your Feed at the top (pickFeedAndFriends).
+  truly_profile:
+    path: ../truly_profile
+  # Appear online first (DESIGN DECISION #2).
+  truly_account:
+    path: ../truly_account
+  truly_friends:
+    path: ../truly_friends
+
+# As truly_one (webcrypto's and flutter_soloud's hooks), so the package
+# resolves on its own.
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

@@ -1,0 +1,26 @@
+name: truly_qr_scan
+description: "One QR code scanner for every Truly app and platform (the user asked, 2026-10-27: the camera opens to scan on all platforms): mobile_scanner on Android, iPhone and the web; on Windows the official camera plugin's Windows side, its pictures read by zxing2. Brings the CAMERA permission, so an app has it only by depending on this (or truly_camera)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  mobile_scanner: 7.4.2
+  # Windows: the camera (as truly_camera's Windows page), its pictures read
+  # for a QR code in Dart.
+  camera_platform_interface: ^2.10.0
+  # Our copy (packages/camera_windows, 2026-11-02).
+  camera_windows:
+    path: ../camera_windows
+  image: ^4.3.0
+  zxing2: ^0.2.3
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

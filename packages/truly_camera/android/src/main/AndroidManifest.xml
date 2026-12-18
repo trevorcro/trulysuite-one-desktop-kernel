@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Camera's Android side (TrulyCameraPlugin.kt; the user asked,
+     2026-10-21), merged into the app that uses it: what All In One's
+     manifest has for these channels, copied.
+
+     The camera alone since 2026-10-26 (the user asked: each Play-restricted
+     permission in one package, which an app gets only by depending on it):
+     Screen Capture's foreground service (mediaProjection, camera,
+     microphone), FOREGROUND_SERVICE*, "Display over other apps"
+     (SYSTEM_ALERT_WINDOW) and its notification are truly_screen_record's;
+     ACCESS_MEDIA_LOCATION (where the phone's OWN photos were taken, for the
+     Places filter) goes with reading the phone's media library, so an app
+     wanting it declares it with that library. Without it the Places filter
+     still reads the Camera's own JPEGs' EXIF, and the phone's photos show
+     no place on Android 10+. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- No INTERNET (the user asked, 2026-11-01: Truly Suite Camera with
+         no internet): photo search and the sensitive-photo check, whose
+         models were downloaded, moved to truly_photos, their models in
+         that app. -->
+
+    <!-- Taking photos and videos (with their sound). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Not every phone has a camera; the app still installs. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+    <!-- The phone's own photos, videos and audio: truly_media_library's
+         (MediaLibraryChannel.kt), with their permissions and
+         ACCESS_MEDIA_LOCATION, in Truly Suite Photos only (the user asked,
+         2026-10-26); this package reaches it through truly_media's
+         MediaLibrary hook. -->
+
+    <!-- Lists the app under Do Not Disturb access, so the user can let the
+         camera turn Do Not Disturb on while it records (DndChannel.kt). Not
+         Play-restricted. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!-- No text-to-speech query since 2026-11-18: Photo Burst's countdown
+         is no longer said aloud (the user asked), so flutter_tts went. -->
+
+    <!-- The Camera settings shared with our other apps (their provider, the
+         signature permission guarding it, the queries for our other apps)
+         are truly_camera_roll's since 2026-11-01. -->
+
+</manifest>

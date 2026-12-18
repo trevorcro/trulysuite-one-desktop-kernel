@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Writing the phone's own contacts (TrulyContactsWritePlugin.kt; the user
+     asked, 2026-11-01: "anything that needs write permission should be done
+     in a different package. Remember our packages should be designed based
+     on permissions!!!"), merged into the app that uses it. The one package
+     declaring WRITE_CONTACTS: reading is truly_device's READ_CONTACTS. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Saving, copying and deleting contacts: asked for at the moment of
+         use, never at startup. Without this declared, Android refuses the
+         request outright instead of showing the prompt. -->
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+</manifest>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The app group the Share Extension hands shared items over through.
+     Must match "Share Extension/Share Extension.entitlements". -->
+<plist version="1.0">
+<dict>
+	<!-- Sign in with Apple (the user asked, 2026-12-08). -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.trulysuite.friends</string>
+	</array>
+</dict>
+</plist>

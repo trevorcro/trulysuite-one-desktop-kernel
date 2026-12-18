@@ -1,0 +1,114 @@
+name: truly_one
+description: "Truly One, all of it but the phone's contacts (the user asked, 2026-11-22: Truly Suite Chat shares all of Truly One's code): the home and its bottom bar, Settings, the start-up (runTrulyOne), Truly calls kept going, share shortcuts. Truly One adds truly_one_contacts; Truly Suite Chat does not. android_app/ is both apps' shared Android code."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+# Truly One's packages as its pubspec had them (2026-11-22), less the ones
+# that read or write the phone's contacts (truly_contact_stores,
+# truly_session_share, truly_members, truly_device), which are
+# truly_one_contacts'. truly_device still comes through truly_chat_ui's
+# truly_device_contacts (READ_CONTACTS): Truly Suite Chat removes it in its
+# manifest.
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  font_awesome_flutter: ^11.0.0
+  url_launcher: ^6.3.2
+  image_picker: ^1.2.3
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  truly_eye_scan:
+    path: ../truly_eye_scan
+  truly_security:
+    path: ../truly_security
+  truly_trusted_friends:
+    path: ../truly_trusted_friends
+  truly_device_approval:
+    path: ../truly_device_approval
+  truly_profile:
+    path: ../truly_profile
+  truly_battery:
+    path: ../truly_battery
+  truly_find_device:
+    path: ../truly_find_device
+  truly_dnd_override:
+    path: ../truly_dnd_override
+  truly_notifications:
+    path: ../truly_notifications
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  truly_chat_ui:
+    path: ../truly_chat_ui
+  truly_chat_advanced:
+    path: ../truly_chat_advanced
+  truly_photo_editor:
+    path: ../truly_photo_editor
+  truly_pin_qr:
+    path: ../truly_pin_qr
+  truly_broadcast:
+    path: ../truly_broadcast
+  # Create, the creator studio's pill after the Feed (the user asked,
+  # 2026-12-09: "CREATE A NEW EXPERIMENTAL MAIN MENU BOTTOM PILL").
+  truly_create:
+    path: ../truly_create
+  # Settings > Moderation for an account the server says moderates (the
+  # user asked, 2026-11-25: Google Play's user-generated content policy).
+  truly_moderation:
+    path: ../truly_moderation
+  truly_device_contacts:
+    path: ../truly_device_contacts
+  truly_camera:
+    path: ../truly_camera
+  truly_trash:
+    path: ../truly_trash
+  truly_selfie:
+    path: ../truly_selfie
+  truly_ffmpeg:
+    path: ../truly_ffmpeg
+  truly_transcriber:
+    path: ../truly_transcriber
+  truly_chunked_transcriber:
+    path: ../truly_chunked_transcriber
+  truly_sound_recorder:
+    path: ../truly_sound_recorder
+  truly_media:
+    path: ../truly_media
+  truly_apps:
+    path: ../truly_apps
+  truly_sms_request:
+    path: ../truly_sms_request
+  truly_notices:
+    path: ../truly_notices
+  truly_ui:
+    path: ../truly_ui
+  truly_share_copy:
+    path: ../truly_share_copy
+  truly_permissions:
+    path: ../truly_permissions
+  # Notes and Lists, at the top of Yourself (the user asked, 2026-12-06):
+  # notes with lists and spreadsheets, saved to the account, encrypted if
+  # chosen; the same package as Truly Suite Notes.
+  truly_notes:
+    path: ../truly_notes
+  # The chat's "+" tray's recent screenshots and camera photos, from
+  # folders the user chose once (the user asked, 2026-11-25): the app's
+  # name in its words and Settings' card. No photos permission.
+  truly_folder_media:
+    path: ../truly_folder_media
+
+# As truly_chat_advanced (webcrypto's and flutter_soloud's hooks), so the
+# package resolves on its own; the apps keep their own copy.
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

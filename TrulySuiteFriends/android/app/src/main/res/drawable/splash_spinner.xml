@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launch screen's spinning ring on Android 12 and later (the user asked,
+     2026-12-01): the ring of "Loading Truly One…" (truly_ui's TrulyLoading and
+     web/index.html's #truly-loading), purple on pale lilac, so the spinner is
+     there from the tap on the icon, before Flutter draws. Android's splash
+     shows an icon only, no words. 288 x 288, the ring 40 across in the middle,
+     as the app's own. -->
+<animated-vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="288"
+            android:viewportHeight="288">
+            <path
+                android:pathData="M144,126 a18,18 0 1,1 0,36 a18,18 0 1,1 0,-36"
+                android:strokeColor="#E8DEF8"
+                android:strokeWidth="4" />
+            <group
+                android:name="spin"
+                android:pivotX="144"
+                android:pivotY="144">
+                <path
+                    android:pathData="M144,126 a18,18 0 0,1 18,18"
+                    android:strokeColor="#8E44AD"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="4" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="spin">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="900"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="rotation"
+                android:repeatCount="infinite"
+                android:valueFrom="0"
+                android:valueTo="360" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -1,0 +1,26 @@
+name: truly_device_approval
+description: "Approving a new device for locked messages (the user asked, 2026-11-03: strict approval; E2E-PLAN.md phase 5): the new device's QR code, an approved device reading it by camera or from a screenshot, the recovery PIN. The keys themselves are truly_account's DeviceKeys. Brings the CAMERA permission through truly_qr_scan."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  truly_account:
+    path: ../truly_account
+  truly_e2e:
+    path: ../truly_e2e
+  truly_qr_scan:
+    path: ../truly_qr_scan
+  qr_flutter: ^4.1.0
+  # A screenshot of a code, from the system's chooser.
+  file_selector: ^1.1.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

@@ -1,0 +1,37 @@
+name: truly_contact_stores
+description: "Truly contacts' backups, comparisons and Device/Cloud Storage: the address book backed up to trulysuite.com, any two stores compared, and contacts copied from one store to another."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # The address book and its places (Google, Samsung, the phone's own...),
+  # read.
+  truly_device:
+    path: ../truly_device
+  # Writing contacts into those places: copies, restores, a place emptied,
+  # duplicates deleted (WRITE_CONTACTS; the user asked, 2026-11-01).
+  truly_contacts_write:
+    path: ../truly_contacts_write
+  # A contact's name in a list (shownContactName), as the app shows it.
+  truly_device_contacts:
+    path: ../truly_device_contacts
+  # The backups on trulysuite.com, under the Truly Suite ID.
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  # Automatic backup's switch and when it last ran.
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

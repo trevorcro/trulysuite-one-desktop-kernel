@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy · Truly's icon: a white copy sign on Truly's magenta gradient. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="6"
+                android:startY="4"
+                android:endX="42"
+                android:endY="44">
+                <item android:offset="0" android:color="#FFFF66F5" />
+                <item android:offset="0.5" android:color="#FFF53CEC" />
+                <item android:offset="1" android:color="#FFC21CDA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- The copy sign: the sheet behind, outlined, and the one in front. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineJoin="round"
+        android:pathData="M16,30V15c0,-1.1 0.9,-2 2,-2h11" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21,17h12c1.1,0 2,0.9 2,2v15c0,1.1 -0.9,2 -2,2H21c-1.1,0 -2,-0.9 -2,-2V19c0,-1.1 0.9,-2 2,-2z" />
+</vector>

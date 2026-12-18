@@ -1,0 +1,28 @@
+name: truly_eye_scan
+description: "The eye scan at login (the user asked, 2026-10-28: login needs an eye scan AND the password AND the private login handle): the front camera and ML Kit's face contours make an eye print, kept encrypted on this device only, never sent. Android and iPhone; elsewhere the step is skipped. Brings the CAMERA permission, so an app has it only by depending on this (or truly_camera, truly_selfie)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The gate's second step (TrulyAccountLock) and the account's id.
+  truly_account:
+    path: ../truly_account
+  truly_ui:
+    path: ../truly_ui
+  # The front camera's frames, as truly_selfie opens it.
+  camera: ^0.11.0
+  # The face's contours, head angles and eye-open likelihoods, on the
+  # device (its model is in the app; truly_camera's Photo Burst uses it
+  # too).
+  google_mlkit_face_detection: ^0.15.1
+  # The eye print, encrypted by the phone's keystore / keychain.
+  flutter_secure_storage: ^10.3.4
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

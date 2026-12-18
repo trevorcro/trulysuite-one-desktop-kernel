@@ -1,0 +1,48 @@
+name: truly_chat_simple
+description: "Truly chat's data, everything trulysuite.com supports (the user asked, 2026-10-23; replaces truly_chat_core): Truly Suite Friends, one-to-one and group chats with All In One's models (replies, reactions, ticks, edits, hidden lines, files, voice notes, locations, held and delayed sends, pins, typing), kept on the phone and synced. No screens; truly_chat_ui draws them. No SMS, no phone."
+publish_to: 'none'
+version: 0.2.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  # Files and voice notes locked and opened (2026-11-03, E2E-PLAN.md phase 6).
+  truly_e2e:
+    path: ../truly_e2e
+  # TrulyEmoji: messages' emoji in colour (2026-11-02); truly_account
+  # depends on it already.
+  truly_ui:
+    path: ../truly_ui
+  # Friends' shared battery, read with the friends list (2026-11-08).
+  truly_battery:
+    path: ../truly_battery
+  # The friends list (TrulyFriends, TrulyFriend), in its own package since
+  # 2026-11-11 and re-exported from here.
+  truly_friends:
+    path: ../truly_friends
+  # A new line as a notification while the app is away (the user asked,
+  # 2026-10-23); no permission Play restricts.
+  truly_notifications:
+    path: ../truly_notifications
+  # Multipart uploads (files, voice notes) and downloads.
+  http: ^1.6.0
+  path_provider: ^2.1.6
+  # The Simple / Advanced choice (ChatStyle).
+  shared_preferences: ^2.5.5
+  # The background socket (serverws's /ws/background), on every platform,
+  # the web included (2026-10-27).
+  web_socket_channel: ^3.0.3
+
+# Never truly_hub, truly_telephony, truly_sms or truly_sms_request: Friends
+# gets no SMS or phone permissions (the user, 2026-10-22).
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

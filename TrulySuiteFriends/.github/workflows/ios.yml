@@ -1,0 +1,481 @@
+# Builds Truly One for iPhone on a GitHub macOS runner (the user said "go",
+# 2026-12-02: Windows cannot build iOS apps). Started by
+# C:\dev\flutter\one_build_ios_ipa.ps1, which mirrors the app and the shared
+# packages it needs into a private repo, copies this file to that repo's
+# .github/workflows, runs it, waits and downloads the .ipa.
+#
+# The repo's layout (the app's `path: ../packages/...` must still resolve):
+#   TrulySuiteFriends/   the Truly One Flutter project (this file's home)
+#   packages/            the shared packages Truly One depends on
+# so every step runs in TrulySuiteFriends (defaults, below).
+#
+# Signed (the default): Xcode signs with automatic signing through an App
+# Store Connect API key (Admin), making and renewing the certificates and
+# profiles itself, for BOTH targets: the app (com.trulysuite.friends) and
+# its Share Extension (com.trulysuite.friends.ShareExtension), which share
+# the app group group.com.trulysuite.friends. Then it
+#   - exports an ad hoc .ipa (artifact "ios-ipa") for the iPhones registered
+#     in the developer account, and
+#   - with testflight: true, uploads a build to App Store Connect.
+# Secrets: IOS_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 (the
+# script sets them from the user's own machine), and for push
+# notifications IOS_GOOGLE_SERVICE_PLIST_BASE64 (optional); also
+# IOS_DEV_P12_BASE64 / IOS_DEV_P12_PASSWORD (the saved Apple Development
+# certificate, id B5484H86R4).
+# Where to find them: the build repos (truly-one-ios, truly-chat-ios) are
+# private repos on the user's GitHub account; runs at
+# https://github.com/<owner>/truly-one-ios/actions, secrets at
+# https://github.com/<owner>/truly-one-ios/settings/secrets/actions. Their
+# sources on the PC: %USERPROFILE%\.trustedmutuals\ios-signing.json (Team ID,
+# API key id/issuer, .p8 path) and ios-dev.p12. At Apple: the API key at
+# https://appstoreconnect.apple.com/access/integrations/api , App IDs and
+# the App Group at https://developer.apple.com/account/resources/identifiers/list ,
+# certificates at .../resources/certificates/list, iPhones for the ad hoc
+# .ipa at .../resources/devices/list, TestFlight builds at
+# https://appstoreconnect.apple.com/apps > the app > TestFlight.
+#
+# Unsigned (signed: false): --no-codesign, the .app zipped into an .ipa,
+# for Sideloadly or AltStore to sign.
+#
+# Obfuscated (2026-12-17): the shipped binary is Dart-obfuscated and its
+# symbols stripped, because this app's source lives in a public repo and the
+# user wants the compiled binary stripped. --obfuscate --split-debug-info is
+# passed to the --config-only invocations (which write DART_OBFUSCATION=true
+# and SPLIT_DEBUG_INFO into ios/Flutter/Generated.xcconfig, so the xcodebuild
+# archive obfuscates) and to the unsigned build. The obfuscation/debug
+# mapping is kept PRIVATE: split-debug-info points OUTSIDE the app (an
+# absolute $RUNNER_TEMP path, so it is never bundled), and the mapping is
+# uploaded only as the private build artifact "ios-debug-info" (for
+# symbolizing crashes), never in the app itself.
+name: Truly One iOS ipa
+
+# Started by the script only (gh workflow run), so a push alone builds nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: Sign (ad hoc .ipa, and TestFlight when asked)
+        type: boolean
+        default: true
+      # An upload is a deploy: only when the user asks; the script's
+      # -TestFlight sets it.
+      testflight:
+        description: Upload the signed build to TestFlight
+        type: boolean
+        default: false
+      # Truly One's own build number (C:\dev\flutter\build_number.ps1, name
+      # One): the same counter the Android and Windows builds take theirs
+      # from, so it only goes up, as TestFlight wants.
+      build_number:
+        description: Build number (build_number.ps1, name One)
+        type: string
+        required: true
+      # Truly Suite Chat (Truly One without contacts, 2026-12-14) builds
+      # with this same workflow and Truly One's iPhone project: the script
+      # copies TrulySuiteFriends/ios into its folder and "Another app's
+      # ids" below gives it Chat's ids. Truly One by default.
+      folder:
+        description: The app's folder
+        type: string
+        default: TrulySuiteFriends
+      bundle_id:
+        description: The app's bundle id
+        type: string
+        default: com.trulysuite.friends
+      display_name:
+        description: The name under the icon
+        type: string
+        default: Truly One
+      name:
+        description: TrulySuite-<name>-iOS.ipa
+        type: string
+        default: One
+
+env:
+  # What the .ipa is called (no build number in the name).
+  OUT: TrulySuite-${{ inputs.name }}-iOS
+  # The lowest iOS the pods allow: whisper_ggml asks for 15.6 and Google
+  # ML Kit for 15.5, above the Xcode project's 15.0. The Podfile and the
+  # project are set to it below, in this checkout only.
+  IOS_MIN: '15.6'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: ${{ inputs.folder }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Truly One's iPhone project given another app's bundle id, app group
+      # and name, in this checkout only (Chat, 2026-12-14).
+      - name: Another app's ids
+        if: ${{ inputs.bundle_id != 'com.trulysuite.friends' }}
+        env:
+          BUNDLE: ${{ inputs.bundle_id }}
+          DISPLAY: ${{ inputs.display_name }}
+        run: |
+          sed -i '' "s/com\.trulysuite\.friends/$BUNDLE/g" \
+            ios/Runner.xcodeproj/project.pbxproj ios/Runner/Runner.entitlements \
+            "ios/Share Extension/Share Extension.entitlements"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $DISPLAY" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $DISPLAY" "ios/Share Extension/Info.plist"
+          grep -c "$BUNDLE" ios/Runner.xcodeproj/project.pbxproj
+          if grep -q "com\.trulysuite\.friends" ios/Runner.xcodeproj/project.pbxproj; then echo "Truly One's id is still there"; exit 1; fi
+
+      - name: Build number
+        env:
+          N: ${{ inputs.build_number }}
+        run: |
+          case "$N" in
+            ''|*[!0-9]*) echo "build_number must be a whole number, not '$N'"; exit 1 ;;
+          esac
+          echo "BUILD_NUMBER=$N" >> "$GITHUB_ENV"
+          echo "Truly One build $N"
+
+      # The app and its packages side by side, or nothing resolves.
+      - name: Layout
+        run: |
+          test -f pubspec.yaml
+          test -f ../packages/truly_one/pubspec.yaml
+          echo "Packages: $(ls ../packages | wc -l | tr -d ' ')"
+
+      # The newest Xcode on the runner: App Store Connect wants a current
+      # SDK, as the All In One build does.
+      - name: Newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      # The same Flutter as the Windows machine builds with.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      # Kernel-only repo (one_build_ios_ipa.ps1 -Kernel, 2026-12-17): the app
+      # comes as an encrypted Dart kernel made on Windows, not as source
+      # (2026-12-18). The one shared script (tools\apple\use_kernel.sh)
+      # decrypts it and patches Flutter to use it; a source build skips it.
+      - name: Prebuilt kernel
+        env:
+          TRULY_KERNEL_KEY: ${{ secrets.TRULY_KERNEL_KEY }}
+        run: |
+          if [ -f "$GITHUB_WORKSPACE/.github/scripts/use_kernel.sh" ]; then
+            bash "$GITHUB_WORKSPACE/.github/scripts/use_kernel.sh"
+          else
+            echo "Source build"
+          fi
+
+      # The Share Extension links receive_sharing_intent as a Swift package
+      # from ios/Flutter/ephemeral/Packages/.packages (Runner.xcodeproj),
+      # which Flutter only makes with Swift Package Manager on. Plugins
+      # with no Swift package (whisper_ggml, Google ML Kit, flutter_contacts,
+      # zstandard_ios) still come through CocoaPods.
+      - name: Swift Package Manager on
+        run: flutter config --enable-swift-package-manager || true
+
+      - run: flutter pub get
+
+      # Another app's own icon over Truly One's (Chat, 2026-12-14), from its
+      # assets/icon/app_icon.png; the iPhone only (the checkout has no
+      # Android, web or Windows folder).
+      - name: Its own icon
+        if: ${{ inputs.bundle_id != 'com.trulysuite.friends' }}
+        run: |
+          printf 'flutter_launcher_icons:\n  image_path: "assets/icon/app_icon.png"\n  android: false\n  ios: true\n  remove_alpha_ios: true\n' > ios_icons.yaml
+          dart run flutter_launcher_icons -f ios_icons.yaml
+          rm -f ios_icons.yaml
+          ls ios/Runner/Assets.xcassets/AppIcon.appiconset | wc -l
+
+      # Push notifications (packages/truly_notifications): the Firebase
+      # project's iOS app, from its GoogleService-Info.plist (secret
+      # IOS_GOOGLE_SERVICE_PLIST_BASE64, set by the script when the user has
+      # the file), as the FIREBASE_IOS_* dart-defines. Without it the app
+      # builds the same, with no push.
+      # Where to find it: Firebase project unified-hub-4ba13 (number
+      # 512794383163; sign in as trevor@trevorcroft.com, the Google account
+      # that owns it), https://console.firebase.google.com/project/unified-hub-4ba13/settings/general
+      # > Your apps > iOS > com.trulysuite.friends or com.trulysuite.chat;
+      # the APNs key push needs: Project settings > Cloud Messaging > Apple
+      # app configuration. The plist is kept on the user's PC as
+      # %USERPROFILE%\.trustedmutuals\GoogleService-Info-one.plist / -chat.plist.
+      # With it, the app also needs the Push Notifications entitlement,
+      # which Runner.entitlements does not carry yet: added here, in this
+      # checkout only (Xcode signs a distribution build with "production"
+      # from its profile).
+      - name: Firebase iOS app
+        env:
+          PLIST: ${{ secrets.IOS_GOOGLE_SERVICE_PLIST_BASE64 }}
+          BUNDLE: ${{ inputs.bundle_id }}
+        run: |
+          DEFINES=""
+          if [ -n "$PLIST" ]; then
+            echo "$PLIST" | base64 --decode > "$RUNNER_TEMP/GoogleService-Info.plist"
+            read_key() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/GoogleService-Info.plist"; }
+            DEFINES="--dart-define=FIREBASE_IOS_API_KEY=$(read_key API_KEY)"
+            DEFINES="$DEFINES --dart-define=FIREBASE_IOS_APP_ID=$(read_key GOOGLE_APP_ID)"
+            DEFINES="$DEFINES --dart-define=FIREBASE_IOS_PROJECT_ID=$(read_key PROJECT_ID)"
+            DEFINES="$DEFINES --dart-define=FIREBASE_IOS_SENDER_ID=$(read_key GCM_SENDER_ID)"
+            PLIST_BUNDLE=$(read_key BUNDLE_ID || true)
+            rm -f "$RUNNER_TEMP/GoogleService-Info.plist"
+            if [ "$PLIST_BUNDLE" != "$BUNDLE" ]; then
+              echo "::warning::The Firebase iOS app is for '$PLIST_BUNDLE', not $BUNDLE: push will not arrive."
+            fi
+            /usr/libexec/PlistBuddy -c "Add :aps-environment string development" ios/Runner/Runner.entitlements \
+              || /usr/libexec/PlistBuddy -c "Set :aps-environment development" ios/Runner/Runner.entitlements
+            echo "Push: on, Firebase project $(echo "$DEFINES" | sed -n 's/.*FIREBASE_IOS_PROJECT_ID=\([^ ]*\).*/\1/p')"
+          else
+            echo "Push: off (no IOS_GOOGLE_SERVICE_PLIST_BASE64 secret)"
+          fi
+          echo "FIREBASE_DEFINES=$DEFINES" >> "$GITHUB_ENV"
+
+      # The project has no ios/Podfile: Flutter writes one on the first iOS
+      # build, with the platform line commented out, so it is made first
+      # (--config-only) and set to IOS_MIN, and so are the Xcode targets
+      # (15.0 in the project). --config-only also writes Generated.xcconfig
+      # with the build number and the defines for the archive.
+      # --no-tree-shake-icons: the whole icon font, as the Android build
+      # ships it (build_standalone_apk.ps1, 2026-11-03).
+      # Flutter 3.47 names each plugin's link in .packages after the plugin's
+      # folder, version and all (receive_sharing_intent-1.9.0), while the
+      # Share Extension's reference in the project says
+      # .packages/receive_sharing_intent: pointed at the versioned name, from
+      # pubspec.lock, in this checkout only (build 34 failed on it,
+      # 2026-12-08).
+      - name: Configure (Podfile and targets at IOS_MIN)
+        run: |
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/IPHONEOS_DEPLOYMENT_TARGET = $IOS_MIN;/" \
+            ios/Runner.xcodeproj/project.pbxproj
+          RSI=$(awk '/^  receive_sharing_intent:/{f=1} f && /version:/{gsub(/["\r]/,"",$2); print $2; exit}' pubspec.lock)
+          if [ -z "$RSI" ]; then echo "receive_sharing_intent is not in pubspec.lock"; exit 1; fi
+          sed -i '' "s#\.packages/receive_sharing_intent\"#.packages/receive_sharing_intent-$RSI\"#g" \
+            ios/Runner.xcodeproj/project.pbxproj
+          grep -n "packages/receive_sharing_intent" ios/Runner.xcodeproj/project.pbxproj
+          flutter build ios --config-only --release --no-codesign --no-tree-shake-icons \
+            --obfuscate --split-debug-info="$RUNNER_TEMP/debug-info" \
+            $FIREBASE_DEFINES --build-number=$BUILD_NUMBER || true
+          if [ -f ios/Podfile ]; then
+            sed -i '' -e "s/^# *platform :ios.*/platform :ios, '$IOS_MIN'/" \
+              -e "s/^platform :ios.*/platform :ios, '$IOS_MIN'/" ios/Podfile
+            if ! grep -q "^platform :ios" ios/Podfile; then
+              { echo "platform :ios, '$IOS_MIN'"; cat ios/Podfile; } > "$RUNNER_TEMP/Podfile"
+              mv "$RUNNER_TEMP/Podfile" ios/Podfile
+            fi
+            grep -n "platform :ios" ios/Podfile || true
+            (cd ios && pod install --repo-update)
+          else
+            echo "No ios/Podfile: every plugin came as a Swift package."
+          fi
+          flutter build ios --config-only --release --no-codesign --no-tree-shake-icons \
+            --obfuscate --split-debug-info="$RUNNER_TEMP/debug-info" \
+            $FIREBASE_DEFINES --build-number=$BUILD_NUMBER
+          ls ios/Flutter/ephemeral/Packages/.packages 2>/dev/null || echo "No .packages folder (Swift Package Manager off?)"
+
+      # ------------------------------------------------------------ unsigned
+
+      - name: Build (unsigned)
+        if: ${{ !inputs.signed }}
+        # xcodebuild itself (Configure above wrote Generated.xcconfig): flutter
+        # build ios hides Xcode's errors behind one generic "Development
+        # Team" message (kernel run 1, 2026-12-17).
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > "$RUNNER_TEMP/build.log" 2>&1 || {
+              grep -n -E "error:|warning: .*[Ss]ign|requires a development team|Truly One: using" "$RUNNER_TEMP/build.log" | head -60 || true
+              echo "---- the end of the log"
+              tail -80 "$RUNNER_TEMP/build.log"
+              exit 1
+            }
+          grep -n "Truly One: using" "$RUNNER_TEMP/build.log" || echo "(no prebuilt-kernel line in the log)"
+          tail -15 "$RUNNER_TEMP/build.log"
+          rm -rf Payload && mkdir Payload
+          cp -R build/dd/Build/Products/Release-iphoneos/Runner.app Payload/
+          mkdir -p out
+          zip -qry "out/$OUT-unsigned.ipa" Payload
+
+      # -------------------------------------------------------------- signed
+
+      - name: API key
+        if: ${{ inputs.signed }}
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          if [ -z "$KEY" ]; then echo "No ASC_KEY_P8_BASE64 secret"; exit 1; fi
+          echo "$KEY" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+
+      # One saved Apple Development certificate (2026-12-14), made once on the
+      # user's PC (one_build_ios_ipa.ps1 sends it): before this every fresh
+      # runner made a new one, until Apple refused at its limit ("maximum
+      # number of certificates"). With it in the keychain Xcode makes none.
+      - name: Saved development certificate
+        if: ${{ inputs.signed }}
+        env:
+          P12: ${{ secrets.IOS_DEV_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DEV_P12_PASSWORD }}
+        run: |
+          if [ -z "$P12" ]; then echo "No IOS_DEV_P12_BASE64 secret"; exit 1; fi
+          KC="$RUNNER_TEMP/truly.keychain-db"
+          KCP=$(openssl rand -hex 16)
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/dev.p12"
+          security create-keychain -p "$KCP" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCP" "$KC"
+          security import "$RUNNER_TEMP/dev.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCP" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/dev.p12"
+          security find-identity -v -p codesigning "$KC"
+
+      # Automatic signing with the API key, for the Runner target and the
+      # Share Extension alike (DEVELOPMENT_TEAM and CODE_SIGN_STYLE given
+      # here reach every target; the project names no team). Xcode signs
+      # with the saved certificate above and makes the two profiles.
+      - name: Archive (signed)
+        if: ${{ inputs.signed }}
+        env:
+          TEAM: ${{ secrets.IOS_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/Runner.xcarchive archive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER" > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              grep -n -E "error:|Provisioning|provisioning|Signing|requires a|No profiles|doesn't include" "$RUNNER_TEMP/archive.log" | tail -60 || true
+              echo "---- the end of the log"
+              tail -60 "$RUNNER_TEMP/archive.log"
+              exit 1
+            }
+          tail -20 "$RUNNER_TEMP/archive.log"
+          test -d build/Runner.xcarchive
+          test -d "build/Runner.xcarchive/Products/Applications/Runner.app/PlugIns/Share Extension.appex"
+
+      # The Dart obfuscation/debug mapping that the archive just produced,
+      # kept PRIVATE (uploaded as the ios-debug-info artifact, never in the
+      # app), so the user can symbolize obfuscated crash reports. Guarded so
+      # an empty or missing folder does not fail the build.
+      - name: Collect the debug mapping
+        if: ${{ inputs.signed }}
+        run: |
+          mkdir -p out/debug-info
+          if [ -d "$RUNNER_TEMP/debug-info" ] && [ -n "$(ls -A "$RUNNER_TEMP/debug-info" 2>/dev/null)" ]; then
+            cp -R "$RUNNER_TEMP/debug-info/." "out/debug-info/"
+            ls -la out/debug-info
+          else
+            echo "No debug-info produced (obfuscation off?)."
+          fi
+
+      # For the iPhones registered in the developer account; with none
+      # registered there is nothing to sign for, which does not stop the
+      # TestFlight upload below.
+      - name: Export ad hoc .ipa
+        if: ${{ inputs.signed }}
+        continue-on-error: true
+        env:
+          TEAM: ${{ secrets.IOS_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/adhoc.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>release-testing</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>compileBitcode</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/Runner.xcarchive \
+            -exportOptionsPlist "$RUNNER_TEMP/adhoc.plist" -exportPath build/adhoc \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          mkdir -p out
+          cp build/adhoc/*.ipa "out/$OUT.ipa"
+
+      # Straight to App Store Connect; it shows in TestFlight once Apple has
+      # processed it (a few minutes to an hour).
+      # Its failure (no App Store Connect app record yet, say) does not lose
+      # the ad hoc .ipa: it is still uploaded below.
+      - name: Upload to TestFlight
+        if: ${{ inputs.signed && inputs.testflight }}
+        continue-on-error: true
+        env:
+          TEAM: ${{ secrets.IOS_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/appstore.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/Runner.xcarchive \
+            -exportOptionsPlist "$RUNNER_TEMP/appstore.plist" -exportPath build/appstore \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          echo "Uploaded build $BUILD_NUMBER to App Store Connect."
+
+      - name: Forget the key
+        if: ${{ always() }}
+        run: |
+          rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/dev.p12"
+          security delete-keychain "$RUNNER_TEMP/truly.keychain-db" 2>/dev/null || true
+
+      # A public (kernel) repo's artifacts can be downloaded by anyone signed
+      # in to GitHub: the .ipa and the debug mapping are encrypted first
+      # (2026-12-18, tools\apple\seal.sh; nothing done without the key, in a
+      # private repo). The script downloads and decrypts them at once, so
+      # they are kept a day.
+      - name: Seal the uploads
+        if: ${{ always() }}
+        env:
+          TRULY_KERNEL_KEY: ${{ secrets.TRULY_KERNEL_KEY }}
+        run: |
+          if [ -f "$GITHUB_WORKSPACE/.github/scripts/seal.sh" ]; then
+            bash "$GITHUB_WORKSPACE/.github/scripts/seal.sh" out
+          fi
+
+      # The path is from the repo's root (a `uses` step has no
+      # working-directory).
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ios-ipa
+          path: ${{ inputs.folder }}/out/*.ipa*
+          if-no-files-found: warn
+          retention-days: 1
+
+      # The PRIVATE Dart obfuscation/debug mapping, for symbolizing crashes.
+      # Never part of the app; the script keeps it on the user's PC
+      # (ios_debug_info\).
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ios-debug-info
+          path: ${{ inputs.folder }}/out/debug-info*
+          if-no-files-found: warn
+          retention-days: 1

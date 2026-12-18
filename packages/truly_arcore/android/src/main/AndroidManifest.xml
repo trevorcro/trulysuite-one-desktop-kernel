@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- truly_arcore (2026-12-16): Google Play Services for AR (ARCore) for the
+     Camera's AR sphere. NO permission of its own and no INTERNET (ARCore
+     1.58.0 adds none either; the camera's CAMERA is the app's own). AR is
+     OPTIONAL: the app installs on every phone, and AR sphere is offered
+     only where ARCore is supported (ArCoreApk.checkAvailability). No cloud
+     feature (Cloud Anchors, Geospatial, Streetscape) is ever turned on. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <meta-data
+            android:name="com.google.ar.core"
+            android:value="optional" />
+    </application>
+</manifest>

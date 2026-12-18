@@ -1,0 +1,100 @@
+name: truly_camera
+description: "The Truly Camera: taking, colouring and editing photos and videos. The standalone Truly Suite Camera; finding and browsing photos is truly_photos' (2026-11-01)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # What the Camera took and how an item is shown and acted on: the roll,
+  # Camera settings, the item cards and pages, shared with truly_photos
+  # (the user asked, 2026-11-01: out of here so Photos holds no camera
+  # permission).
+  truly_camera_roll:
+    path: ../truly_camera_roll
+  # The libraries the Camera shares with the other Truly apps (the user
+  # asked, 2026-10-21): media processing and saving, the photo editor and
+  # its filters, the Media Editor.
+  truly_media:
+    path: ../truly_media
+  # The FFmpeg work, out of truly_media (the user asked, 2026-10-21).
+  truly_ffmpeg:
+    path: ../truly_ffmpeg
+  truly_photo_editor:
+    path: ../truly_photo_editor
+  # Face filters (the user asked, 2026-11-09): the looks, their art, the
+  # tray and the face finding; the camera only hands it its frames.
+  truly_face_filters:
+    path: ../truly_face_filters
+  # Panoramas and photo spheres (the user asked, 2026-12-16): the phone's
+  # rotation, the stitcher and the viewer; the capture screen is here.
+  truly_panorama:
+    path: ../truly_panorama
+  # The AR sphere (2026-12-16, the user: tell moving the phone from turning
+  # it): Google Play Services for AR on Android, optional (offered only
+  # where ARCore runs). No permission of its own, no INTERNET, no cloud
+  # feature.
+  truly_arcore:
+    path: ../truly_arcore
+
+  # The camera on phones: a copy of camerawesome 2.5.0 patched so the
+  # camera can be switched while a video records (PATCHED.md there). It
+  # stays in All In One's folder until All In One uses this library too.
+  camerawesome:
+    path: ../camerawesome
+  # The camera on Windows: the official plugin's Windows side alone.
+  # Our copy (packages/camera_windows, 2026-11-02): captures to the temp
+  # folder, as Controlled folder access blocked Pictures and Videos.
+  camera_windows:
+    path: ../camera_windows
+  camera_platform_interface: ^2.10.0
+
+  image: ^4.10.1
+  image_picker: ^1.2.3
+  # The browser's camera (WebCamera, the web build's Take a photo).
+  web: ^1.1.1
+  path_provider: ^2.1.6
+  # No photo_manager here (the user asked, 2026-10-26): reading the phone's
+  # library (the gallery's External, photo search, Places) goes through
+  # truly_media's MediaLibrary hook, which truly_media_library fills in only
+  # in Truly Suite Photos (Truly Suite Camera until 2026-11-01), so Friends, the Hub, the Phone and the SMS app,
+  # which carry this package, have no READ_MEDIA_* permission.
+  # (No `record` of its own since 2026-11-19: nothing here used it once the
+  # simulated dual video went; recording sound is truly_sound_recorder's.)
+  # Recording sound (moved to its own package, 2026-10-29).
+  truly_sound_recorder:
+    path: ../truly_sound_recorder
+  screen_brightness: ^2.1.11
+  share_plus: 13.3.1
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  # The sensitive-photo check (TensorFlow Lite), photo search (ONNX Runtime,
+  # SQLite) and the Places filter moved to truly_photos with the browsing
+  # (the user asked, 2026-11-01: the Camera with no internet).
+  # Photo Burst (the user asked, 2026-10-22): each face's smile and open
+  # eyes (ML Kit on the phone, its model in the app; no permission), and
+  # the burst archive's index squeezed with zstd. The countdown is no
+  # longer spoken (the user asked, 2026-11-18): flutter_tts went.
+  google_mlkit_face_detection: ^0.15.1
+  zstandard: ^1.5.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The Android side: Do Not Disturb and Camera settings shared with our
+  # other apps (android/, TrulyCameraPlugin.kt). iOS has none of these yet.
+  # Screen Capture is truly_screen_record's since 2026-10-26 (the user
+  # asked: its foreground service and overlay only in apps that opt in),
+  # and its own app, Truly Suite Screen Capture, since 2026-11-14.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_camera
+        pluginClass: TrulyCameraPlugin

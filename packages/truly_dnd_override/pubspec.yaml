@@ -1,0 +1,32 @@
+name: truly_dnd_override
+description: "Ring through Do Not Disturb (the user asked, 2026-11-12): chosen people's calls and messages ring and vibrate even while the phone is on Do Not Disturb. DndOverride (who, kept on this device; Do Not Disturb access), and the ring itself on Android. The only package with ACCESS_NOTIFICATION_POLICY for it."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  # The loud ring on the alarm stream and the Do Not Disturb lift
+  # (LoudRing, DndLift), shared with Find Your Device.
+  truly_ringtones:
+    path: ../truly_ringtones
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  # android/: TrulyDndOverridePlugin (trulysuite/dnd_override) and the
+  # DndOverride object an app's own push code calls. Elsewhere nothing
+  # rings through (DndOverride.supported).
+  plugin:
+    platforms:
+      android:
+        package: com.trulysuite.truly_dnd_override
+        pluginClass: TrulyDndOverridePlugin

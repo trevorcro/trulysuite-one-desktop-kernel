@@ -1,0 +1,22 @@
+name: truly_live_transcriber
+description: "Live speech-to-text through the phone's own on-device recogniser (Google's on Android): fast dictation with nothing sent off the phone. For live paths only; recorded files stay with truly_transcriber (Whisper), which also covers phones without an on-device recogniser."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The phone's own speech recogniser (Android's SpeechRecognizer / Google's
+  # on-device model; iOS's on-device dictation). The same plugin truly_phone
+  # already uses for live call captions. It brings RECORD_AUDIO, which every
+  # app that dictates already has (it records voice notes / calls).
+  speech_to_text: ^7.5.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:

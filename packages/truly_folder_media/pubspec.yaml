@@ -1,0 +1,25 @@
+name: truly_folder_media
+description: "Photos and videos from folders the user chose once in Android's folder chooser (the Storage Access Framework's persisted read grant): the chat's + tray's recent screenshots and camera photos (the user asked, 2026-11-25). NO permission: no READ_MEDIA_*, so no Google Play photo declaration."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The folders chosen, kind by kind.
+  shared_preferences: ^2.5.5
+  # The strip's and the card's look, trulyConfirm.
+  truly_ui:
+    path: ../truly_ui
+  # The folder chooser, the grants and the reading (2026-12-13: its own
+  # TrulyFolderMediaPlugin moved there, shared with Truly Suite Files'
+  # folders from other apps). Android only: elsewhere nothing is shown.
+  truly_folder_access:
+    path: ../truly_folder_access
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

@@ -1,0 +1,21 @@
+name: truly_places
+description: "Places without the phone's location (the user asked, 2026-11-03): addresses and places found by name, the address at a spot, and the address panel with Copy and driving directions. No permission at all, so the chat can show a location's address without asking for location (that group stays in truly_map, which uses this)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  latlong2: ^0.10.1
+  # Nominatim, OpenStreetMap's search (2026-11-02).
+  http: ^1.6.0
+  # Copy's notice and the maps app (openInMaps, openDirections).
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

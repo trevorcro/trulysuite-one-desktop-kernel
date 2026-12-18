@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Continue with Facebook (the user asked, 2026-12-08): the Facebook
+         app "Truly Suite: Truly One". The SDK wants the id as a string
+         resource, not a number in the manifest. Neither is secret: the
+         client token is made to ship inside the app; the app secret lives
+         only on the server.
+         Where to find it: Meta for Developers, app id 2028385761173894,
+         https://developers.facebook.com/apps/2028385761173894/ . The
+         client token is under App settings > Advanced > Security; the
+         Android platform (package com.trulysuite.friends, its class and
+         key hashes) is under App settings > Basic. The server's copy is
+         FACEBOOK_APP_ID / FACEBOOK_APP_SECRET in serverws's settings file
+         (serverws/scripts/upload-settings-file.ps1). -->
+    <string name="facebook_app_id" translatable="false">2028385761173894</string>
+    <string name="facebook_client_token" translatable="false">9adcd879db7092113e74ab3d42dae136</string>
+</resources>

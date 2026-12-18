@@ -1,0 +1,53 @@
+name: truly_one_contacts
+description: "Truly One's contacts as an add-on to truly_one (the user asked, 2026-11-22: Truly Suite Chat is Truly One without contacts access): the Connect and Contacts places, the address book, sharing sessions in chats, a member linked to a contact, Contacts in the Permissions card. Truly One installs it; Truly Suite Chat does not."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_one:
+    path: ../truly_one
+  truly_account:
+    path: ../truly_account
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  truly_chat_ui:
+    path: ../truly_chat_ui
+  # The Contacts place on the web and Windows (Truly Suite Contacts'
+  # screen, Compare, Backups, Duplicates), and Connect off a phone.
+  truly_contact_stores:
+    path: ../truly_contact_stores
+  # Truly Suite members above the contacts; Frequently Contacted.
+  truly_members:
+    path: ../truly_members
+  # Android: Contacts in the profile menu opens Truly Suite Contacts.
+  truly_apps:
+    path: ../truly_apps
+  # READ_CONTACTS.
+  truly_device:
+    path: ../truly_device
+  truly_device_contacts:
+    path: ../truly_device_contacts
+  # Connect: Friends In Common, the sharing session.
+  truly_session_share:
+    path: ../truly_session_share
+  truly_permissions:
+    path: ../truly_permissions
+  truly_profile:
+    path: ../truly_profile
+  truly_ui:
+    path: ../truly_ui
+
+# As truly_one (webcrypto's and flutter_soloud's hooks).
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

@@ -1,0 +1,26 @@
+name: truly_silent_ping
+description: "Ping Secretly (the silent ping; the user asked, 2026-11-10: \"Yes to moving silent ping to a separate package\"): a ping another phone answers by itself, with nothing shown, sounded or counted on it, so the sender learns it is on. To a friend (Truly One's chat), or to one of your own devices (Find Your Device's Silent ping, in Truly One and Truly Locate). Moved out of truly_chat_advanced; on truly_chat_simple's data, no screens."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  # Sending (MessageService), the chat's lines and a push's message.
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  # chatClock, how the chat says a time.
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

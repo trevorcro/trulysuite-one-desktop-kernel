@@ -1,0 +1,33 @@
+name: truly_selfie
+description: "The front camera for a chat's selfie send (the user asked, 2026-10-28): held open while selfie send is on, so the picture is taken the moment Send is pressed. The official camera plugin on Android, iPhone and the web, its Windows side on Windows. Brings the CAMERA permission, so an app has it only by depending on this (or truly_camera)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_chat_ui:
+    path: ../truly_chat_ui
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  truly_ui:
+    path: ../truly_ui
+  # A selfie video played once (InlineVideo).
+  truly_media:
+    path: ../truly_media
+  path_provider: ^2.1.0
+  shared_preferences: ^2.3.0
+  camera: ^0.11.0
+  # Our copy (packages/camera_windows, 2026-11-02): video messages record
+  # to the temp folder, as Controlled folder access blocked Videos.
+  camera_windows:
+    path: ../camera_windows
+  # A selfie saved again without the camera's details (EXIF).
+  image: ^4.3.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

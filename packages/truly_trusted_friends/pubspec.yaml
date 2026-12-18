@@ -1,0 +1,28 @@
+name: truly_trusted_friends
+description: "Trusted friends (the user asked, 2026-11-11): the friends an account chose, how many of them must approve and how long it has to say no, used both to help find its phone from a friend's phone (truly_find_device) and to help it sign in after a forgotten password, from a photo of itself (FriendRecoveryPage, Truly One's sign-in). Also the one \"Is <name> a trusted friend?\" question asked after every new friendship. No camera here: the app gives the photo-taking ([FriendRecovery.takeSelfie])."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  # The friends' names for the "trusted friend?" question.
+  truly_friends:
+    path: ../truly_friends
+  truly_ui:
+    path: ../truly_ui
+  # MemberPicture: the friend's profile picture beside their photo.
+  truly_profile:
+    path: ../truly_profile
+
+dev_dependencies:
+  flutter_lints: ^5.0.0

@@ -1,0 +1,31 @@
+name: truly_face_filters
+description: "Face filters (the user asked, 2026-11-09: make-up, fake facial hair, googly eyes and the like, as our own designs): finds the faces in a camera frame or a photo with ML Kit, and draws the chosen look on them, the same drawing for the Camera's live picture and for a saved photo. The tray of filters, the make-up sheet and the photo editor's Faces page are here too. No camera and no permission of its own, so the photo editor can use it without bringing the camera in. Android and iPhone; elsewhere it says it is not supported and nothing shows."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Sheets and spacing as every Truly app has them.
+  truly_ui:
+    path: ../truly_ui
+  # The face's contours and landmarks, on the device (its model is in the
+  # app, no permission; truly_camera's Photo Burst and truly_eye_scan use
+  # it too).
+  google_mlkit_face_detection: ^0.15.1
+  # A photo with its filters drawn in, written as a JPEG again.
+  image: ^4.10.1
+  # The photo editor's Faces page is filled from here
+  # (attachFacesToPhotoEditor, 2026-11-12); the editor itself no longer
+  # depends on this package, so its ML Kit stays out of apps without Faces.
+  truly_photo_editor:
+    path: ../truly_photo_editor
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

@@ -1,0 +1,26 @@
+name: truly_members
+description: "Truly Suite members above an address book (the user asked, 2026-10-27: Truly One's Contacts shows them as Truly Suite Contacts does): friend requests to answer, your Truly Suite friends with their pictures, the requests you sent, and Add by public pin. Also Frequently Contacted from Truly chats (ChatFrequency). On truly_account, truly_chat_simple (the friends), truly_profile and truly_ui; no permissions."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_account:
+    path: ../truly_account
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  truly_profile:
+    path: ../truly_profile
+  truly_ui:
+    path: ../truly_ui
+  # The address book and the counts our apps share (Frequently Contacted).
+  truly_device:
+    path: ../truly_device
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

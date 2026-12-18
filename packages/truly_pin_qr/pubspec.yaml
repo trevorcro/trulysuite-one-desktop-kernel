@@ -1,0 +1,31 @@
+name: truly_pin_qr
+description: "QR codes for public pins (the user asked, 2026-10-25): your pin's code to invite or be added by (https://trulysuite.com/add/T1001), and Add a friend: scan their code, type their pin, or show yours. The scanner brings the CAMERA permission, so an app has it only by depending on this."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # The pins (TrulyPins: yours, inviteLink, pinIn).
+  truly_account:
+    path: ../truly_account
+  # The friend request a scanned or typed pin sends (TrulyFriends.addByPin).
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  # Your pin's QR code (showPinQr), drawn on the profile.
+  truly_profile:
+    path: ../truly_profile
+  # The camera reading QR codes, on every platform (2026-10-27).
+  truly_qr_scan:
+    path: ../truly_qr_scan
+  # Sharing your invite link.
+  share_plus: 13.3.1
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

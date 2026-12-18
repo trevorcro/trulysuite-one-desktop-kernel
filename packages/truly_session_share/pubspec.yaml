@@ -1,0 +1,71 @@
+name: truly_session_share
+description: "Friends In Common (the user also calls it Shared Friends or Mutual Contacts; one sub-app): a session between phones that finds the contacts they share without either seeing the rest, and makes Truly Suite Friends of the people in it. All In One's session protocol (mc1 links, the hub, salted digests, the relay at trulysuite.com), so its phones and these meet."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  # A friendship made in a session goes to the server through it.
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  # Your name as others see it, and a member's picture and profile, the
+  # same in every Truly app (the user asked, 2026-10-22: share code).
+  truly_profile:
+    path: ../truly_profile
+  # The address book (contacts only; no SMS, no call log).
+  truly_device:
+    path: ../truly_device
+  # Saving someone shared with you into the address book (WRITE_CONTACTS;
+  # the user asked, 2026-11-01: writing contacts is its own package).
+  truly_contacts_write:
+    path: ../truly_contacts_write
+  truly_ui:
+    path: ../truly_ui
+  # Every frame of a session locked end to end (the user asked, 2026-11-14).
+  truly_e2e:
+    path: ../truly_e2e
+  crypto: ^3.0.3
+  http: ^1.6.0
+  # The Wi-Fi address a guest connects to (normal permissions only).
+  network_info_plus: ">=8.1.0 <8.2.0"
+  shared_preferences: ^2.5.5
+  # Past mutual connections (the user asked, 2026-11-25): one SQLite file
+  # in the app's support folder, on this device only; truly_photos' sqlite3
+  # (its build hook bundles the library on Android and Windows), none on
+  # the web.
+  sqlite3: 3.7.1
+  path_provider: ^2.1.6
+  web_socket_channel: ^3.0.3
+  # The host shows the session as a QR code; a guest scans it.
+  qr_flutter: ^4.1.0
+  # Share under the session's QR: the phone's share sheet (no permission;
+  # the user asked, 2026-10-27).
+  share_plus: 13.3.1
+  # The camera reading QR codes, on every platform (2026-10-27).
+  truly_qr_scan:
+    path: ../truly_qr_scan
+  # The story game's doorbell and glass clink, as All In One plays them
+  # (the user asked, 2026-10-27); the app has it already through
+  # truly_media. No permission.
+  audioplayers: ^6.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  assets:
+    # All In One's two game sounds (synthesised by its
+    # tool/make_sounds.dart, no licence): doorbell.wav on the phone asked,
+    # toast.wav on every phone when someone takes the turn.
+    - assets/sounds/

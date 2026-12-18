@@ -1,0 +1,22 @@
+name: truly_parody_voice
+description: "The party easter egg (the user asked, 2026-11-27, for Jamie's after party): on Windows, signed in as Truly ID 1568, each new line a friend sends is spoken in the AI parody Trump voice by the local voice API (C:\\dev\\ai\\trump_voice, http://127.0.0.1:9881) and sent back to them as a voice note. Temporary; remove or grow later."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_account:
+    path: ../truly_account
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  # NotificationBar: "the local voice API is closed" (2026-11-27).
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

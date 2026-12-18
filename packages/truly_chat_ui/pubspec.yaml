@@ -1,0 +1,65 @@
+name: truly_chat_ui
+description: "Truly chat's screens: the chats with Truly Suite Friends, newest first, and one chat's lines in bubbles, in the Truly look (names bold and in their colour). On truly_chat_simple."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  truly_ui:
+    path: ../truly_ui
+  # A location bubble's address, Copy and directions (2026-11-03): no
+  # permission, unlike truly_map.
+  truly_places:
+    path: ../truly_places
+  # Each person's colour (ContactColours), as the Hub and the Phone show it.
+  truly_device_contacts:
+    path: ../truly_device_contacts
+  # A member's picture and profile, the same in every Truly app (the user
+  # asked, 2026-10-22: share code).
+  truly_profile:
+    path: ../truly_profile
+  # A member's battery in the chat header: the latest real reading of any of
+  # their devices, "--%" when none, a tap lists each device (2026-12-15).
+  truly_battery:
+    path: ../truly_battery
+  # A friend request's row opens their profile (FriendRequests, 2026-11-01).
+  truly_account:
+    path: ../truly_account
+  # The client API's errors (ApiException), said as the server says them.
+  truly_api_client:
+    path: ../truly_api_client
+  # What a line carries, shown (CHAT-PLAN phase 2, 2026-10-23): the
+  # picture viewer, voice notes and videos played in place, files saved.
+  # Ordinary media permissions only; Friends already has it.
+  truly_media:
+    path: ../truly_media
+  # Panoramas (the user, 2026-12-16: "YES AND ALSO A WAY TO RECORD THEM"):
+  # a photo whose JPEG carries Photo Sphere XMP shows a 360 badge in its
+  # bubble and "Panorama" full screen. No permission (motion sensors need
+  # none); Truly One already had it through truly_camera.
+  truly_panorama:
+    path: ../truly_panorama
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.5
+  # A file handed to another app (Open), as truly_media shares.
+  share_plus: 13.3.1
+  # A place opened in maps.
+  url_launcher: ^6.3.2
+  # The media store in a browser (IndexedDB, blob addresses, a video's
+  # still drawn on a canvas; 2026-10-28). Already here through truly_media.
+  web: ^1.1.1
+
+# Never truly_hub, truly_telephony, truly_sms or truly_sms_request: Friends
+# gets no SMS or phone permissions (the user, 2026-10-22).
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

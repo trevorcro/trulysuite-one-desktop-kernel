@@ -1,0 +1,32 @@
+name: truly_contacts_write
+description: "Writing the phone's contacts for the Truly apps: saving, adding, deleting, copying and marking contacts. The one package with WRITE_CONTACTS; reading is truly_device's."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The address book read, its places and the contact models (READ_CONTACTS).
+  truly_device:
+    path: ../truly_device
+  # A card saved as a .vcf file on Windows and the web.
+  file_selector: ^1.1.0
+  # Our patched copy (2026-12-14, the iPhone launch crash): see truly_device.
+  flutter_contacts:
+    path: ../flutter_contacts
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # Copying, deleting and marking the phone's contacts (android/,
+  # TrulyContactsWritePlugin.kt). iOS has none of it yet.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_contacts_write
+        pluginClass: TrulyContactsWritePlugin

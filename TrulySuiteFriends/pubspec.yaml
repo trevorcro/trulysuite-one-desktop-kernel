@@ -1,0 +1,84 @@
+name: truly_suite_friends
+description: "Truly Suite Friends: our flagship (the user asked, 2026-10-22): Truly chat, Friends In Common, Broadcast, Contacts and the Camera, with a Truly Suite ID. No SMS and no phone, so Google Play accepts it."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+# All of Truly One is truly_one (2026-11-22, shared with Truly Suite Chat),
+# plus truly_one_contacts: the Connect and Contacts places and the address
+# book. Under the Play grouping rule (the user asked, 2026-10-22), none of
+# these brings an SMS, call-log, phone-app or all-files permission.
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_one:
+    path: ../packages/truly_one
+  truly_one_contacts:
+    path: ../packages/truly_one_contacts
+  # The party easter egg (2026-11-27): Windows, Truly ID 1568 only.
+  truly_parody_voice:
+    path: ../packages/truly_parody_voice
+  # Continue with Facebook (2026-12-08): this app only, as its manifest and
+  # Info.plist carry the Facebook app id the SDK needs.
+  truly_facebook_login:
+    path: ../packages/truly_facebook_login
+
+# webcrypto (truly_e2e) still asks for hooks 1 and code_assets 1, flutter_soloud
+# (truly_audio_editor) for 2 of each. webcrypto's build runs on these (built for
+# Android, 2026-11-03; not yet run so). Drop once webcrypto allows them.
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  # The store screens' helpers (tool/store_screens_test.dart; the App
+  # Store's iPhone and iPad forms, 2026-12-15).
+  truly_store_screens:
+    path: ../packages/truly_store_screens
+  # The launcher icons (branding/truly-suite-icons/make_icons.js draws them).
+  flutter_launcher_icons: ^0.14.4
+
+# The Truly Suite icon: a NEW one (the user asked, 2026-10-24), chat bubbles
+# with a heart, coral into violet, the Truly yin-yang ring, the Truly t at
+# the bottom left. Drawn by branding/truly-suite-icons/make_icons.js into
+# assets/icon; then run `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: true
+  # Whatever shape the launcher cuts: the app's colour under the ring,
+  # the symbol and the t.
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  # The art already sized to the part a launcher shows (make_icons.js):
+  # no second 16% margin round it (the circle reached only 2/3, 2026-11-01).
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 24
+  ios: true
+  image_path_ios: "assets/icon/app_icon_ios.png"
+  # The App Store rejects icons with transparency.
+  remove_alpha_ios: true
+  # The Windows exe too (windows/runner/resources/app_icon.ico; it kept
+  # the old icon until this was added, 2026-11-02).
+  windows:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    icon_size: 256
+  # The web app at trulysuite.com (2026-10-24): its favicon, icons and
+  # colours: white, as the magenta t on white (option 8, 2026-11-01).
+  # colours.
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#F53CEC"
+
+flutter:
+  uses-material-design: true

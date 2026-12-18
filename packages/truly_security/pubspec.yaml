@@ -1,0 +1,34 @@
+name: truly_security
+description: "Truly One's Security card (the user asked, 2026-10-28): the password manager (a vault kept encrypted on this device only, opened with the account password), the intruder selfie, recovery questions, extra Truly One passwords for new devices, and the controls. The log-in lockout and the recovery screens are truly_account's. Uses the front camera only for the intruder selfie, and only once its permission is already granted."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The account, its passwords, and the log-in failures it tells of.
+  truly_account:
+    path: ../truly_account
+  truly_api_client:
+    path: ../truly_api_client
+  truly_ui:
+    path: ../truly_ui
+  # Whether the camera is already allowed, asked without asking the user.
+  truly_permissions:
+    path: ../truly_permissions
+  # The intruder selfie's one photo, as truly_eye_scan opens the camera.
+  camera: ^0.11.0
+  # The vault and the photos' key, encrypted by the phone's keystore /
+  # keychain (and the browser's WebCrypto on the web).
+  flutter_secure_storage: ^10.3.4
+  # The photos themselves, AES-GCM, in the app's own folder.
+  pointycastle: ^4.0.0
+  path_provider: ^2.1.0
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later (the user asked, 2026-12-01): the launch screen
+         is "Loading Truly One…"'s spinning ring on its background
+         (drawable/splash_spinner.xml), in place of the app's icon on white,
+         so the spinner runs from the tap on the icon until Flutter draws its
+         own. The rest as values-v28's. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">#FCF8FD</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_spinner</item>
+        <item name="android:windowSplashScreenAnimationDuration">900</item>
+    </style>
+</resources>

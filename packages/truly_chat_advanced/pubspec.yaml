@@ -1,0 +1,133 @@
+name: truly_chat_advanced
+description: "Truly chat's Advanced interface (the user asked, 2026-10-23: CHAT-PLAN.md phase 4): All In One's power features on top of truly_chat_simple and truly_chat_ui, plugged in through TrulyChatExtensions and used only while Advanced is chosen. Attachments, voice notes, quick replies, forwarding, Send to Many, Ping Secretly, Auto Delay, link previews, snapshots and Truly calls. No SMS, no phone."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  # Truly One in Android's share sheet (services/share_in.dart, 2026-10-27).
+  receive_sharing_intent: ^1.9.0
+  flutter:
+    sdk: flutter
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  # Ping Secretly, its own package since 2026-11-10.
+  truly_silent_ping:
+    path: ../truly_silent_ping
+  truly_chat_ui:
+    path: ../truly_chat_ui
+  truly_account:
+    path: ../truly_account
+  truly_api_client:
+    path: ../truly_api_client
+  # Who shared a conversation (its snapshot's owner: the nickname, never
+  # the login handle; the user asked, 2026-10-24).
+  truly_profile:
+    path: ../truly_profile
+  truly_ui:
+    path: ../truly_ui
+  # Nearby devices asked for before a call, so its sound can go to a
+  # Bluetooth headset (2026-11-14). Declares nothing itself: the app's
+  # manifest has BLUETOOTH_CONNECT (Truly One).
+  truly_permissions:
+    path: ../truly_permissions
+  # A call ringing with the app closed or away: its notification
+  # (showIncomingCall; the user asked, 2026-10-24).
+  truly_notifications:
+    path: ../truly_notifications
+  # Voice notes played, mime types, the transcriber's hook
+  # (TrulyMedia.transcriber), pictures shown.
+  truly_media:
+    path: ../truly_media
+  # Take a photo / record a video (captureWithCamera), as Friends already
+  # does; its public API only.
+  truly_camera:
+    path: ../truly_camera
+  # Panoramas (2026-12-16, the user: "YES AND ALSO A WAY TO RECORD THEM"):
+  # the Camera menu's Photo Sphere VR only where the phone gives its
+  # rotation (PanoramaMotion), and a panorama sent as it is (its Photo
+  # Sphere XMP kept: no editor). Already here through truly_camera; no
+  # permission.
+  truly_panorama:
+    path: ../truly_panorama
+  # The photo editor before a single photo is sent.
+  truly_photo_editor:
+    path: ../truly_photo_editor
+  # The phone's sounds: a chat's own message sound, and the ringtone on
+  # the in-app call screen (the user asked, 2026-10-24).
+  truly_ringtones:
+    path: ../truly_ringtones
+  # The "+" tray's recent screenshots and camera photos, from folders the
+  # user chose once (the user asked, 2026-11-25): no photos permission.
+  truly_folder_media:
+    path: ../truly_folder_media
+  # Photos and videos from the gallery, files from the system's chooser.
+  image_picker: ^1.2.0
+  file_selector: ^1.1.0
+  # The voice note's recording (truly_camera records with it too).
+  record: ^7.1.1
+  # Voice notes record through the Sound Recorder's MicRecording (the
+  # user asked, 2026-11-16: one package for both).
+  truly_sound_recorder:
+    path: ../truly_sound_recorder
+  # A Yourself voice note's Edit, as the Sound Recorder's (2026-11-16).
+  truly_audio_editor:
+    path: ../truly_audio_editor
+  # A Yourself video's Edit video and Quick edit (the user asked,
+  # 2026-11-16): the advanced and the minimal video editors.
+  truly_video_editor_advanced:
+    path: ../truly_video_editor_advanced
+  truly_video_editor_minimal:
+    path: ../truly_video_editor_minimal
+  # Dictate a message with the phone's own live recogniser (the user asked,
+  # 2026-11-11: use Google's fast built-in transcriber for live text). The
+  # voice note's recording still transcribes with Whisper (truly_transcriber).
+  truly_live_transcriber:
+    path: ../truly_live_transcriber
+  # Where this phone is, once or live, only while the app is open: no
+  # background location (Play restricts it). The location permission lives
+  # in truly_map (DeviceLocation, moved there 2026-11-02).
+  truly_map:
+    path: ../truly_map
+  # Truly calls (the user decided, 2026-10-23: part of Advanced), WebRTC as
+  # All In One's; camera and microphone only, never phone permissions.
+  flutter_webrtc: 1.6.2+hotfix.3
+  # A call recorded in the browser (2026-10-28): its streams and Web Audio.
+  dart_webrtc: any
+  web: ^1.1.0
+  http: ^1.6.0
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.5
+  share_plus: 13.3.1
+  url_launcher: ^6.3.2
+  # The ringback a caller hears while a Truly call rings (2026-11-02);
+  # already in the build through truly_media.
+  audioplayers: ^6.8.1
+
+# Never truly_hub, truly_telephony, truly_sms or truly_sms_request: Friends
+# gets no SMS or phone permissions (the user, 2026-10-22).
+
+# As the apps that use it have (TrulySuiteFriends): webcrypto (truly_e2e)
+# asks for hooks 1, flutter_soloud (truly_camera's editors) for 2. Only for
+# this package's own pub get and analysis; an app's own overrides win.
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    # The ringback (440 + 480 Hz, 2 s on, 4 s off), made by a script, not
+    # recorded (2026-11-02).
+    - assets/sounds/ringback.wav
+    # The call cues' spoken words (2026-12-17), made by
+    # tool/make_call_cue_voices.ps1 with Windows' own speech.
+    - assets/call_cues/

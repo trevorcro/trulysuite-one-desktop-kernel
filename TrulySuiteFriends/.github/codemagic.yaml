@@ -1,0 +1,234 @@
+# Truly One for iPhone on Codemagic (2026-12-15; GitHub's Mac minutes ran
+# out). The source is C:\dev\flutter\TrulySuiteFriends\.github\codemagic.yaml;
+# one_build_ios_ipa.ps1 copies it to the root of the build repo
+# (github.com/trevorcro/truly-one-ios), where Codemagic reads it.
+#
+# The build repo's layout (the app's `path: ../packages/...` must resolve):
+#   TrulySuiteFriends/   the Truly One Flutter project (working_directory)
+#   packages/            the shared packages it depends on
+#
+# Every iPhone fix here comes from .github/workflows/ios.yml (the GitHub
+# build), which keeps the reasons for each.
+#
+# No secrets in this file. Codemagic holds them:
+#   - the App Store Connect API key: Team settings > Integrations >
+#     Developer Portal, named below under integrations;
+#   - the signing certificate: Code signing identities > iOS certificates
+#     (Apple Distribution); the profiles are fetched at build time;
+#   - the Firebase iOS app (push), optional: the app's environment variable
+#     GOOGLE_SERVICE_INFO_PLIST in the group "firebase" (the plist's text,
+#     or base64 of it).
+#
+# Truly Suite Chat (2026-12-15) builds from this same file: Chat is Truly
+# One without contacts, with Truly One's iPhone project.
+# one_build_ios_ipa.ps1 -App chat replaces the lines marked "(per app)"
+# with Chat's values (github.com/trevorcro/truly-chat-ios), and the steps
+# "Another app's ids" and "Its own icon" give the project Chat's bundle id,
+# app group, name and icon in the checkout, as ios.yml does. Chat's
+# Codemagic app has its own "firebase" group (GoogleService-Info-chat.plist).
+
+workflows:
+  ios-release:
+    # (per app)
+    name: Truly One iOS release
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    # (per app)
+    working_directory: TrulySuiteFriends
+
+    integrations:
+      # The App Store Connect API key's name in Codemagic (Team settings >
+      # Integrations > Developer Portal): key 6458Q4KJTD.
+      app_store_connect: Truly ASC
+
+    environment:
+      # The same Flutter as the Windows machine and the GitHub build
+      # (pubspec: sdk >=3.4.0 <4.0.0, flutter >=3.22.0).
+      flutter: 3.47.5
+      xcode: latest
+      cocoapods: default
+      # Profiles for the app and its Share Extension
+      # (com.trulysuite.friends.ShareExtension), both App Store.
+      ios_signing:
+        distribution_type: app_store
+        # (per app)
+        bundle_identifier: com.trulysuite.friends
+      groups:
+        - firebase
+      vars:
+        # (per app)
+        BUNDLE_ID: com.trulysuite.friends
+        # (per app) The name under the icon.
+        DISPLAY_NAME: Truly One
+        # (per app) Truly Suite Messenger in App Store Connect (not a
+        # secret); empty: looked up by BUNDLE_ID.
+        APP_STORE_APPLE_ID: 6844484601
+        # The lowest iOS the pods allow (whisper_ggml 15.6, Google ML Kit
+        # 15.5), above the Xcode project's 15.0.
+        IOS_MIN: "15.6"
+
+    cache:
+      cache_paths:
+        - $FLUTTER_ROOT/.pub-cache
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+
+    scripts:
+      - name: Layout
+        script: |
+          test -f pubspec.yaml
+          test -f ../packages/truly_one/pubspec.yaml
+          echo "Packages: $(ls ../packages | wc -l | tr -d ' ')"
+
+      # Truly One's iPhone project given another app's bundle id, app group
+      # and name, in this checkout only (Chat; as ios.yml).
+      - name: Another app's ids
+        script: |
+          if [ "$BUNDLE_ID" = "com.trulysuite.friends" ]; then echo "Truly One."; exit 0; fi
+          sed -i '' "s/com\.trulysuite\.friends/$BUNDLE_ID/g" \
+            ios/Runner.xcodeproj/project.pbxproj ios/Runner/Runner.entitlements \
+            "ios/Share Extension/Share Extension.entitlements"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $DISPLAY_NAME" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $DISPLAY_NAME" "ios/Share Extension/Info.plist"
+          if grep -q "com\.trulysuite\.friends" ios/Runner.xcodeproj/project.pbxproj; then
+            echo "Truly One's id is still there"; exit 1
+          fi
+
+      # The Share Extension links receive_sharing_intent as a Swift package,
+      # which Flutter only makes with Swift Package Manager on.
+      - name: Swift Package Manager on
+        script: flutter config --enable-swift-package-manager || true
+
+      - name: Get packages
+        script: flutter pub get
+
+      # Another app's own icon over Truly One's (Chat), from its
+      # assets/icon/app_icon.png; the iPhone only.
+      - name: Its own icon
+        script: |
+          if [ "$BUNDLE_ID" = "com.trulysuite.friends" ]; then echo "Truly One's icon."; exit 0; fi
+          printf 'flutter_launcher_icons:\n  image_path: "assets/icon/app_icon.png"\n  android: false\n  ios: true\n  remove_alpha_ios: true\n' > ios_icons.yaml
+          dart run flutter_launcher_icons -f ios_icons.yaml
+          rm -f ios_icons.yaml
+
+      # Errors fail the build; warnings and infos are only shown.
+      - name: Analyze
+        script: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Tests
+        script: |
+          if [ -d test ] && find test -name '*_test.dart' | grep -q .; then
+            flutter test
+          else
+            echo "No tests."
+          fi
+
+      # One higher than the newest build in TestFlight.
+      - name: Build number
+        script: |
+          APP_ID="$APP_STORE_APPLE_ID"
+          # "lookup" (another app built from this file): found by bundle id.
+          [ "$APP_ID" = "lookup" ] && APP_ID=""
+          if [ -z "$APP_ID" ]; then
+            APP_ID=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" \
+              --strict-match-identifier --json 2>/dev/null | jq -r '.[0].id // empty' || true)
+          fi
+          [ -z "$APP_ID" ] && echo "WARNING: no App Store Connect app for $BUNDLE_ID: the TestFlight upload will fail."
+          LATEST=0
+          [ -n "$APP_ID" ] && LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_ID" 2>/dev/null || echo 0)
+          case "$LATEST" in ''|*[!0-9]*) LATEST=0 ;; esac
+          BUILD_NUMBER=$((LATEST + 1))
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$CM_ENV"
+          echo "$DISPLAY_NAME build $BUILD_NUMBER"
+
+      # Push notifications: the Firebase iOS app as FIREBASE_IOS_* defines,
+      # and the Push Notifications entitlement, in this checkout only.
+      # Without the variable the app builds the same, with no push.
+      - name: Firebase iOS app
+        script: |
+          DEFINES=""
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
+            P="$CM_BUILD_DIR/GoogleService-Info.plist"
+            case "$GOOGLE_SERVICE_INFO_PLIST" in
+              "<?xml"*|"<plist"*) printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" > "$P" ;;
+              *) printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > "$P" ;;
+            esac
+            read_key() { /usr/libexec/PlistBuddy -c "Print :$1" "$P"; }
+            DEFINES="--dart-define=FIREBASE_IOS_API_KEY=$(read_key API_KEY)"
+            DEFINES="$DEFINES --dart-define=FIREBASE_IOS_APP_ID=$(read_key GOOGLE_APP_ID)"
+            DEFINES="$DEFINES --dart-define=FIREBASE_IOS_PROJECT_ID=$(read_key PROJECT_ID)"
+            DEFINES="$DEFINES --dart-define=FIREBASE_IOS_SENDER_ID=$(read_key GCM_SENDER_ID)"
+            PLIST_BUNDLE=$(read_key BUNDLE_ID || true)
+            rm -f "$P"
+            if [ "$PLIST_BUNDLE" != "$BUNDLE_ID" ]; then
+              echo "WARNING: the Firebase iOS app is for '$PLIST_BUNDLE', not $BUNDLE_ID: push will not arrive."
+            fi
+            /usr/libexec/PlistBuddy -c "Add :aps-environment string development" ios/Runner/Runner.entitlements \
+              || /usr/libexec/PlistBuddy -c "Set :aps-environment development" ios/Runner/Runner.entitlements
+            echo "Push: on"
+          else
+            echo "Push: off (no GOOGLE_SERVICE_INFO_PLIST)"
+          fi
+          echo "FIREBASE_DEFINES=$DEFINES" >> "$CM_ENV"
+
+      # The targets and Podfile at IOS_MIN; the Share Extension's package
+      # reference pointed at Flutter's versioned folder name; then the
+      # Podfile Flutter writes, and pod install.
+      - name: Configure and pod install
+        script: |
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/IPHONEOS_DEPLOYMENT_TARGET = $IOS_MIN;/" \
+            ios/Runner.xcodeproj/project.pbxproj
+          RSI=$(awk '/^  receive_sharing_intent:/{f=1} f && /version:/{gsub(/["\r]/,"",$2); print $2; exit}' pubspec.lock)
+          if [ -z "$RSI" ]; then echo "receive_sharing_intent is not in pubspec.lock"; exit 1; fi
+          sed -i '' "s#\.packages/receive_sharing_intent\"#.packages/receive_sharing_intent-$RSI\"#g" \
+            ios/Runner.xcodeproj/project.pbxproj
+          flutter build ios --config-only --release --no-codesign --no-tree-shake-icons \
+            $FIREBASE_DEFINES --build-number=$BUILD_NUMBER || true
+          if [ -f ios/Podfile ]; then
+            sed -i '' -e "s/^# *platform :ios.*/platform :ios, '$IOS_MIN'/" \
+              -e "s/^platform :ios.*/platform :ios, '$IOS_MIN'/" ios/Podfile
+            if ! grep -q "^platform :ios" ios/Podfile; then
+              { echo "platform :ios, '$IOS_MIN'"; cat ios/Podfile; } > "$CM_BUILD_DIR/Podfile.tmp"
+              mv "$CM_BUILD_DIR/Podfile.tmp" ios/Podfile
+            fi
+            (cd ios && pod install --repo-update)
+          else
+            echo "No ios/Podfile: every plugin came as a Swift package."
+          fi
+
+      # The fetched App Store profiles put on both targets.
+      - name: Use the signing profiles
+        script: xcode-project use-profiles
+
+      - name: Build the ipa
+        script: |
+          flutter build ipa --release --no-tree-shake-icons \
+            $FIREBASE_DEFINES --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+          unzip -l build/ios/ipa/*.ipa | grep -q "Share Extension.appex" \
+            || { echo "The Share Extension is not in the ipa"; exit 1; }
+
+    artifacts:
+      # (per app)
+      - $CM_BUILD_DIR/TrulySuiteFriends/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      email:
+        recipients:
+          - trevorbriancroft@gmail.com
+        notify:
+          success: true
+          failure: true
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

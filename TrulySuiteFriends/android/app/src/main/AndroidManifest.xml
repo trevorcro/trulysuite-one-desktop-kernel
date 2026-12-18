@@ -1,0 +1,245 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- tflite_flutter's GPU library (truly_camera's sensitive-photo check)
+         declares targetSdk < 4, so Android's manifest merger IMPLIES
+         READ_PHONE_STATE for it. Friends has no telephony: removed (the
+         user asked, 2026-10-26). -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <!-- No advertising ID (Google Play's Advertising ID declaration, the user
+         answered No, 2026-12-08): a library (Firebase / Play services) merges
+         com.google.android.gms.permission.AD_ID in; Truly One shows no ads and
+         never reads it, so it is removed. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <!-- Truly Suite Friends (the user asked, 2026-10-22): NO SMS AND NO PHONE
+         permissions, so Google Play accepts it. The only permissions are what
+         its packages bring: the network, the camera and microphone
+         (truly_camera), contacts (truly_device), notifications
+         (truly_notifications). A text opens the phone's texting app, a call
+         its dialer, neither needing a permission. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The Advanced chat (truly_chat_advanced, 2026-10-23): a location sent
+         once or live while the app is open (no background location), and
+         Truly calls over WebRTC (the camera and microphone come from
+         truly_camera). Still no SMS, phone or call-log permission. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- A live location carried on with the app closed (2026-11-08): the
+         location foreground service geolocator declares, with its
+         notification (Android 13+ asks for POST_NOTIFICATIONS) and a wake
+         lock. No ACCESS_BACKGROUND_LOCATION: the service starts while the
+         app is open. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- A Truly call ringing with the app closed or away (the user asked,
+         2026-10-24): its notification may take the whole screen, over the
+         lock screen, as a calling app's does (Play allows it for calling
+         apps; Android 14 and later ask the app to declare it). Still no
+         phone, SMS or call-log permission: it rings Truly calls only. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- A Truly call kept going with the app in the background or the
+         screen off (the user asked, 2026-10-28): TrulyCallService, a
+         foreground service of the microphone type (the camera's too while
+         this phone sends video), with Android's ongoing-call notification.
+         Not the phoneCall type, which needs a self-managed calling app
+         (MANAGE_OWN_CALLS): still no phone permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <!-- A Truly call's sound on a Bluetooth headset or in the car (the user
+         asked, 2026-11-14): Android 12 and later let WebRTC's audio switch
+         reach one only with Nearby devices; asked for before a call
+         (TrulyCalls, truly_permissions' ask). Connect only: the app never
+         scans for devices. Older Androids use BLUETOOTH (flutter_webrtc). -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- No permissions shared with the other Truly apps (2026-11-01, with the
+         release key, as the other apps on 2026-10-29): signed with its own
+         key, an app declaring the same permission as one signed otherwise
+         could not be installed beside it. So Truly One declares and holds
+         none of the four: no notices bar from other apps, no shared sign-in,
+         Frequently Contacted or Camera settings, no call events, no asking
+         the SMS app to send. -->
+    <permission android:name="com.trulysuite.permission.TRULY_NOTICES" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.TRULY_NOTICES" tools:node="remove" />
+    <permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
+    <uses-permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
+    <permission android:name="com.trulysuite.permission.CALL_EVENTS" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.CALL_EVENTS" tools:node="remove" />
+    <permission android:name="com.trulysuite.permission.SEND_AUTO_REPLY" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.SEND_AUTO_REPLY" tools:node="remove" />
+    <application
+        android:label="Truly One"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- trulysuite.com's "Open in Truly One" (the user asked,
+                 2026-11-22): trulyone://add/T401 (a public pin's invite) and
+                 trulyone://join?code=... (a sharing session), opened by the
+                 pages' intent:// links; MainActivity hands them to truly_one's
+                 TrulyOneLinks. A custom scheme, not verified App Links. Truly
+                 Suite Chat's manifest does not claim it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="trulyone" android:host="add" />
+                <data android:scheme="trulyone" android:host="join" />
+            </intent-filter>
+            <!-- In Android's share sheet (the user asked, 2026-10-27): words,
+                 links, pictures, videos and files, one or several, to a Truly
+                 chat (truly_chat_advanced's TrulyShareIn). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <!-- Yourself, Truly Broadcast and the friends last chatted with,
+                 right in the share sheet (the user asked, 2026-10-28): the
+                 share targets their sharing shortcuts use (ShareShortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+        <!-- "Truly Broadcast" as an entry of its own in Android's share sheet
+             (the user asked, 2026-10-28): MainActivity again, and what comes
+             through it goes straight to the broadcast sheet (MainActivity
+             tells it by this name). Words, pictures and videos, as a
+             broadcast takes. -->
+        <activity-alias
+            android:name=".ShareToBroadcast"
+            android:targetActivity=".MainActivity"
+            android:label="Truly One Feed"
+            android:icon="@mipmap/ic_launcher"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity-alias>
+        <!-- A call notification's Decline, handled without opening the app
+             (flutter_local_notifications; 2026-10-24). -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
+        <!-- A call's ringing and a chat line's notification put up the moment
+             the push comes, with no Dart (the user asked, 2026-10-28: a
+             frozen app never rang). Firebase's push broadcast reaches it as
+             well as firebase_messaging's own receiver, which still runs the
+             Dart handler. -->
+        <receiver
+            android:name=".TrulyPushReceiver"
+            android:exported="true"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+        <!-- A Truly call going on (the user asked, 2026-10-28): its service
+             and its notification's Hang up and Mute (TrulyCallService.kt). -->
+        <service
+            android:name=".TrulyCallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|camera" />
+        <receiver
+            android:name=".TrulyCallActionReceiver"
+            android:exported="false" />
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <!-- Continue with Facebook (2026-12-08; res/values/strings.xml).
+             Sign-in only: no app events, no advertising id sent to Meta. -->
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoInitEnabled"
+            android:value="true" />
+        <!-- The shared providers answer no other app (2026-11-01): the
+             permissions that guarded them are removed above, so exported
+             any app could declare one itself and read them. This app still
+             uses them itself. -->
+        <provider android:name="org.unifiedhub.truly_camera.SharedCameraSettingsProvider" android:exported="false" tools:replace="android:exported" />
+        <provider android:name="org.unifiedhub.truly_device.SharedFrequencyProvider" android:exported="false" tools:replace="android:exported" />
+        <provider android:name="org.unifiedhub.truly_account.SharedSignInProvider" android:exported="false" tools:replace="android:exported" />
+        <provider android:name="org.unifiedhub.truly_notices.TrulyNoticesProvider" android:exported="false" tools:replace="android:exported" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- A text or a call opens the phone's own apps (sendText, dial). -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <!-- Continue with Facebook hands over to the Facebook app when it
+             is there (2026-12-08). -->
+        <package android:name="com.facebook.katana" />
+    </queries>
+</manifest>

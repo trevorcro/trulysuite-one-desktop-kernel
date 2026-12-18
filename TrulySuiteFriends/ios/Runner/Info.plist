@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The Share Extension ("Share Extension/") hands what other apps share
+	     over through this app group, then opens the app with the
+	     ShareMedia-<bundle id> link (receive_sharing_intent). -->
+	<key>AppGroupId</key>
+	<string>$(CUSTOM_GROUP_ID)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ShareMedia-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			</array>
+		</dict>
+		<!-- Continue with Facebook comes back to the app on this (2026-12-08). -->
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb2028385761173894</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Continue with Facebook (the user asked, 2026-12-08): the Facebook app
+	     "Truly Suite: Truly One". Sign-in only: no app events, no
+	     advertising id. The client token ships in the app by design.
+	     Where to find it: Meta for Developers, app id 2028385761173894,
+	     https://developers.facebook.com/apps/2028385761173894/ ; the iOS
+	     platform (bundle id com.trulysuite.friends) is under App settings >
+	     Basic, the client token under App settings > Advanced > Security.
+	     The same app is in android/app/src/main/res/values/strings.xml. -->
+	<key>FacebookAppID</key>
+	<string>2028385761173894</string>
+	<key>FacebookClientToken</key>
+	<string>9adcd879db7092113e74ab3d42dae136</string>
+	<key>FacebookDisplayName</key>
+	<string>Truly Suite: Truly One</string>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<false/>
+	<!-- So Continue with Facebook can hand over to the Facebook app. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fbapi</string>
+		<string>fbauth2</string>
+		<string>fb-messenger-share-api</string>
+	</array>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<!-- Every permission the app's code can ask for needs its reason here,
+	     or App Store Connect refuses the build (ITMS-90683; build 35,
+	     2026-12-08: speech recognition and location were missing). -->
+	<key>NSCameraUsageDescription</key>
+	<string>The camera takes the photos, videos and video notes you send, your calls' video, scans Truly codes, and scans documents into your notes.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone records the voice notes and videos you send, and carries your voice on calls.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Your voice notes and dictation are written down on this iPhone. Nothing is sent anywhere to be transcribed.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location is used only when you choose: to send it in a chat, share it live with a friend, give a broadcast a place, or find this iPhone if you lose it.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Only while you share your location live with a friend: it keeps their map up to date when Truly One is in the background, and stops when the sharing ends. It also lets you find this iPhone if you lose it.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>SharedLocation</key>
+		<string>Your precise location lets the friends you share it with see where you really are. An approximate one can be off by a kilometre or more.</string>
+	</dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos and videos from your library to send in a chat or a broadcast.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save photos and videos you receive or take to your photo library.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Your contacts put names to phone numbers, show the friends you have in common, and let you choose contacts to share in a sharing session. They stay on this iPhone unless you choose to share or back them up.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sharing sessions connect directly to the phones next to you over your Wi-Fi.</string>
+	<!-- A push may wake the app for a moment in the background: a message
+	     arriving, and the quiet "is your device awake" ping it answers by
+	     itself (2026-12-08). -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Truly One</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>truly_suite_friends</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

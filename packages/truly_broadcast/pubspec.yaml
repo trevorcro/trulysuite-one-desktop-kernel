@@ -1,0 +1,51 @@
+name: truly_broadcast
+description: "Broadcast (All In One's Friends place, renamed; the user asked, 2026-10-22): the Truly Suite Friends' broadcasts and your own (statuses on trulysuite.com: text, a picture or a video, for a while or for good), and your friends and friend requests. On truly_chat_simple."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  # The friends whose broadcasts show, and their requests.
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  truly_ui:
+    path: ../truly_ui
+  # Each person's colour (ContactColours).
+  truly_device_contacts:
+    path: ../truly_device_contacts
+  # A member's picture and profile, the same in every Truly app (the user
+  # asked, 2026-10-22: share code).
+  truly_profile:
+    path: ../truly_profile
+  # Each device pin's kind badge and battery ("--%" when none), 2026-12-15.
+  truly_battery:
+    path: ../truly_battery
+  http: ^1.6.0
+  path_provider: ^2.1.6
+  # The full-screen viewer's pictures and videos and the file types (the
+  # user asked, 2026-10-27: preview before broadcasting). No permission.
+  truly_media:
+    path: ../truly_media
+  # A photo sphere posted as it is, never made smaller: shrinking drops its
+  # Photo Sphere XMP (readPanorama; 2026-12-16). No permission.
+  truly_panorama:
+    path: ../truly_panorama
+  video_player: ^2.14.0
+  # The Friends Map tab and a broadcast's place (the user asked,
+  # 2026-11-02): maps and the phone's location.
+  truly_map:
+    path: ../truly_map
+  # Badges cleared on this device, the sender never told (2026-11-03).
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

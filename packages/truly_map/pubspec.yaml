@@ -1,0 +1,30 @@
+name: truly_map
+description: "Maps and the phone's own location (the user asked, 2026-11-02: the Friends Map, and a broadcast's place picked on a map). The location permission group lives here alone (geolocator, moved from truly_chat_advanced): an app that never depends on it never asks for location. OpenStreetMap tiles through flutter_map, no API key."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # OpenStreetMap tiles and markers, as the Command Center's map.
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  # Where the phone is: the one Play location permission (packages grouped
+  # by permissions, 2026-11-01).
+  geolocator: ^14.0.2
+  # OpenStreetMap's copyright page from its credit (2026-11-02).
+  url_launcher: ^6.3.2
+  # PlaceSearch and the address panel, moved to their own permission-free
+  # package so the chat can use them too (2026-11-03).
+  truly_places:
+    path: ../truly_places
+  # The design tokens: the pin's red, the panels' radius (2026-11-05).
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- truly_share_copy (the user asked, 2026-11-02): "Copy to Clipboard" in
+     Android's Share menu, for a screenshot or any picture (Samsung's menu
+     has no Copy), and the picture copied kept in our own provider so the
+     app it is pasted into can read it.
+
+     GOOGLE PLAY: NO permission. The provider is not exported; the
+     clipboard grants the app that pastes read access to the one picture. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- "Copy to Clipboard" since 2026-11-03 (the user chose it;
+             "Copy · Truly" before): the share sheet shows the app's name
+             with it. -->
+        <activity
+            android:name="org.unifiedhub.truly_share_copy.CopyActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:label="Copy to Clipboard"
+            android:icon="@drawable/truly_share_copy_icon"
+            android:theme="@style/TrulyShareCopyTheme">
+            <intent-filter android:label="Copy to Clipboard"
+                android:icon="@drawable/truly_share_copy_icon">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="Copy to Clipboard"
+                android:icon="@drawable/truly_share_copy_icon">
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="Copy to Clipboard"
+                android:icon="@drawable/truly_share_copy_icon">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="org.unifiedhub.truly_share_copy.TrulyShareCopyProvider"
+            android:authorities="${applicationId}.trulysharecopy"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/truly_share_copy_paths" />
+        </provider>
+    </application>
+</manifest>
