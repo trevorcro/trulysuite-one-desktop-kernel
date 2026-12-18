@@ -11,10 +11,13 @@
 # Built as the Windows build is (not obfuscated, the whole icon font), then
 # packed here:
 #   TrulySuite-<name>-Linux.AppImage  (appimagetool; runs anywhere, no install)
-#   TrulySuite-<name>-Linux.deb       (trulysuite-<short>: /opt/trulysuite-<short>,
-#                                      /usr/bin/trulysuite-<short>, a menu entry)
-# both uploaded encrypted (seal.sh). The .tar.gz is made on the PC from the
-# .deb's files (tools\github\deb_to_targz.py): one file fewer down a slow line.
+#   TrulySuite-<name>-Linux.control   (the .deb's control: Depends from ldd)
+# compressed once (xz -9e), encrypted (seal.sh) and sent to trulysuite.com's
+# /api/builds over HTTPS (upload_build.sh; the artifact kept as the fallback). The app
+# comes down ONCE: the PC makes
+# the .deb (trulysuite-<short>: /opt/trulysuite-<short>, /usr/bin/trulysuite-<short>,
+# a menu entry) and the .tar.gz from the AppImage's own files
+# (tools\github\appimage_packages.py).
 name: Linux build
 
 on:
@@ -51,7 +54,9 @@ env:
 jobs:
   linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # The build (~1 h at most) plus the upload's 180 minutes: GitHub runners
+    # upload slowly (the user, 2026-12-18). Do not tighten.
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
 
@@ -133,17 +138,16 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x "$RUNNER_TEMP/appimagetool"
-          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream "$AD" "$OUT/TrulySuite-$NAME-Linux.AppImage"
+          # Squashed hard (zstd 19, 1 MB blocks: the AppImage is what comes
+          # down, and what people download); appimagetool's own default if it
+          # will not take those.
+          IMG="$OUT/TrulySuite-$NAME-Linux.AppImage"
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream --comp zstd \
+              --mksquashfs-opt -b --mksquashfs-opt 1M --mksquashfs-opt -Xcompression-level --mksquashfs-opt 19 "$AD" "$IMG" \
+            || { rm -f "$IMG"; ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream "$AD" "$IMG"; }
 
-          # .deb: /opt/<pkg>, a /usr/bin link, a menu entry and its icon.
-          D="$RUNNER_TEMP/deb"
-          rm -rf "$D"; mkdir -p "$D/DEBIAN" "$D/opt/$PKG" "$D/usr/bin" "$D/usr/share/applications" \
-            "$D/usr/share/icons/hicolor/256x256/apps"
-          cp -a "$BUNDLE/." "$D/opt/$PKG/"
-          ln -s "/opt/$PKG/$BIN" "$D/usr/bin/$PKG"
-          desktop "/opt/$PKG/$BIN" | sed 's/^          //' > "$D/usr/share/applications/$PKG.desktop"
-          cp "$ICON" "$D/usr/share/icons/hicolor/256x256/apps/$PKG.png"
-          SIZE=$(du -sk "$D" --exclude=DEBIAN | cut -f1)
+          # The .deb's control (the PC makes the .deb itself from the
+          # AppImage: tools\github\appimage_packages.py, Installed-Size there).
           # Depends: the packages of every system library the program and its
           # plugins link to (Ubuntu 24.04's "t64" names also accept the older).
           DEPS=$(find "$BUNDLE" -type f \( -name '*.so*' -o -perm -u+x \) -exec ldd {} \; 2>/dev/null \
@@ -154,23 +158,34 @@ jobs:
             | awk '{ if ($0 ~ /t64$/) { o=$0; sub(/t64$/, "", o); printf "%s%s | %s", s, $0, o } else printf "%s%s", s, $0; s=", " }')
           [ -n "$DEPS" ] || DEPS='libgtk-3-0t64 | libgtk-3-0, libc6'
           echo "Depends: $DEPS"
-          cat > "$D/DEBIAN/control" <<EOF
+          cat > "$OUT/TrulySuite-$NAME-Linux.control" <<EOF
           Package: $PKG
           Version: $VER+$BUILD_NUMBER
           Section: utils
           Priority: optional
           Architecture: amd64
           Maintainer: Truly Suite <support@trulysuite.com>
-          Installed-Size: $SIZE
           Depends: $DEPS
           Homepage: https://trulysuite.com
           Description: $TITLE
            $TITLE for Linux, from https://trulysuite.com
           EOF
-          sed -i 's/^          //' "$D/DEBIAN/control"
-          dpkg-deb --root-owner-group -Zxz --build "$D" "$OUT/TrulySuite-$NAME-Linux.deb"
-          dpkg-deb --info "$OUT/TrulySuite-$NAME-Linux.deb"
+          sed -i 's/^          //' "$OUT/TrulySuite-$NAME-Linux.control"
+          cat "$OUT/TrulySuite-$NAME-Linux.control"
           ls -la "$OUT"
+
+      # Compressed ONCE, before sealing (the user, 2026-12-18: an encrypted
+      # file does not compress): the AppImage and the control in one .tar.xz
+      # (xz -9e; the AppImage is already squashed, so this gains little on it).
+      - name: Pack
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          set -euo pipefail
+          P="TrulySuite-$NAME-Linux.tar.xz"
+          tar -C out -cf - . | xz -9e -T0 > "$P"
+          rm -rf out; mkdir out; mv "$P" out/
+          ls -la out
 
       # Encrypted before upload (tools\apple\seal.sh): opened on the PC.
       - name: Seal
@@ -178,6 +193,22 @@ jobs:
           TRULY_KERNEL_KEY: ${{ secrets.TRULY_KERNEL_KEY }}
         run: bash .github/scripts/seal.sh out
 
+      # The fast way down: trulysuite.com's /api/builds over HTTPS
+      # (upload_build.sh; a private file and a release_artifacts row there).
+      # Skipped without the BUILD_UPLOAD_TOKEN secret; a failure here leaves
+      # the artifact (next). GitHub runners upload slowly (the user,
+      # 2026-12-18): 180 minutes, so a 500 MB file at 50 KB/s still makes it.
+      - name: Upload to trulysuite.com
+        continue-on-error: true
+        timeout-minutes: 180
+        env:
+          BUILD_UPLOAD_TOKEN: ${{ secrets.BUILD_UPLOAD_TOKEN }}
+          BUILD_UPLOAD_URL: ${{ secrets.BUILD_UPLOAD_URL }}
+          SHORT: ${{ inputs.short }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: bash .github/scripts/upload_build.sh out "$SHORT" linux "${{ github.run_id }}" "$BUILD_NUMBER"
+
+      # The fallback way down.
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ inputs.name }}

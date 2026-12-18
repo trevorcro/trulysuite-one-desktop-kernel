@@ -11,9 +11,11 @@
 # instead of compiling; gen_snapshot makes the app from it as usual. The C++
 # and CMake of the app and its plugins are public, as the Android repos'
 # Kotlin is. The Release folder is built as build_standalone_WINDOWS_EXE.ps1
-# builds it on the PC (not obfuscated, the whole icon font) and uploaded
-# encrypted (seal.sh); the PC packs it into the portable exe and the zip
-# (windows_package.ps1: Enigma Virtual Box is not on GitHub's runners).
+# builds it on the PC (not obfuscated, the whole icon font), compressed once
+# (xz -9e), encrypted (seal.sh) and sent to trulysuite.com's /api/builds over
+# HTTPS (upload_build.sh; the artifact kept as the fallback); the PC packs it into the
+# portable exe and the zip (windows_package.ps1: Enigma Virtual Box is not on
+# GitHub's runners).
 name: Windows build
 
 on:
@@ -31,6 +33,10 @@ on:
         description: The build number (the last part of the exe's version)
         required: true
         type: string
+      short:
+        description: The app's short name, e.g. camera (its uploads on trulysuite.com)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -42,7 +48,9 @@ env:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 120
+    # The build (~1 h at most) plus the upload's 180 minutes: GitHub runners
+    # upload slowly (the user, 2026-12-18). Do not tighten.
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
 
@@ -99,14 +107,28 @@ jobs:
           Copy-Item "C:\b\$env:FOLDER\build\windows\x64\runner\Release" (Join-Path $out 'Release') -Recurse
           Get-ChildItem (Join-Path $out 'Release') | Format-Table Name, Length
 
-      # Encrypted before upload (tools\apple\seal.sh): opened on the PC. A
-      # relative path: GNU tar takes "D:\..." for a remote host.
+      # Compressed hard ONCE, before sealing (the user, 2026-12-18: an
+      # encrypted file does not compress): one .tar.xz (xz -9e). Relative
+      # paths: GNU tar takes "D:\..." for a remote host.
+      - name: Pack
+        shell: bash
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          set -euo pipefail
+          P="TrulySuite-$NAME-Windows.tar.xz"
+          tar -C out -cf - . | xz -9e -T0 > "$P"
+          rm -rf out; mkdir out; mv "$P" out/
+          ls -la out
+
+      # Encrypted before upload (tools\apple\seal.sh): opened on the PC.
       - name: Seal
         shell: bash
         env:
           TRULY_KERNEL_KEY: ${{ secrets.TRULY_KERNEL_KEY }}
         run: bash .github/scripts/seal.sh out
 
+      # The fallback way down.
       - uses: actions/upload-artifact@v4
         with:
           name: windows-${{ inputs.name }}
@@ -114,3 +136,19 @@ jobs:
           retention-days: 3
           if-no-files-found: error
           compression-level: 0
+
+      # The fast way down: trulysuite.com's /api/builds over HTTPS
+      # (upload_build.sh; a private file and a release_artifacts row there).
+      # Skipped without the BUILD_UPLOAD_TOKEN secret; a failure here leaves
+      # the artifact. GitHub runners upload slowly (the user, 2026-12-18):
+      # 180 minutes, so a 500 MB file at 50 KB/s still makes it.
+      - name: Upload to trulysuite.com
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 180
+        env:
+          BUILD_UPLOAD_TOKEN: ${{ secrets.BUILD_UPLOAD_TOKEN }}
+          BUILD_UPLOAD_URL: ${{ secrets.BUILD_UPLOAD_URL }}
+          SHORT: ${{ inputs.short }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: bash .github/scripts/upload_build.sh out "$SHORT" windows "${{ github.run_id }}" "$BUILD_NUMBER"
