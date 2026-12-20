@@ -23,6 +23,10 @@ dependencies:
   # its filters, the Media Editor.
   truly_media:
     path: ../truly_media
+  # A QR code in each photo taken, shown over the camera (2026-12-19); no
+  # permission.
+  truly_qr:
+    path: ../truly_qr
   # The FFmpeg work, out of truly_media (the user asked, 2026-10-21).
   truly_ffmpeg:
     path: ../truly_ffmpeg

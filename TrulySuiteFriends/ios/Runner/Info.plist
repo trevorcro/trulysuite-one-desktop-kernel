@@ -88,7 +88,7 @@
 		<string>remote-notification</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Truly One</string>
+	<string>Truly One by Truly Suite</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

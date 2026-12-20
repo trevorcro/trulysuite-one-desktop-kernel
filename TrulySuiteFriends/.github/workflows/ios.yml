@@ -15,7 +15,12 @@
 # its Share Extension (com.trulysuite.friends.ShareExtension), which share
 # the app group group.com.trulysuite.friends. Then it
 #   - exports an ad hoc .ipa (artifact "ios-ipa") for the iPhones registered
-#     in the developer account, and
+#     in the developer account, and PUBLISHES it on trulysuite.com with its
+#     install manifest (TrulySuite-<name>-iOS.ipa and .plist, made here by
+#     .github/scripts/ipa_manifest.py; sent by upload_build.sh, then served
+#     at https://trulysuite.com/downloads/; the user, 2026-12-18: "ALL GITHUB
+#     BUILDS BY DEFAULT SHOULD BE PUSHED TO TRULYSUITE.COM"; secret
+#     BUILD_UPLOAD_TOKEN, publish: false leaves them private), and
 #   - with testflight: true, uploads a build to App Store Connect.
 # Secrets: IOS_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 (the
 # script sets them from the user's own machine), and for push
@@ -90,6 +95,14 @@ on:
         description: TrulySuite-<name>-iOS.ipa
         type: string
         default: One
+      short:
+        description: The app's short name (its uploads on trulysuite.com)
+        type: string
+        default: one
+      publish:
+        description: Publish the ad hoc .ipa on trulysuite.com (false sends it private)
+        type: string
+        default: 'true'
 
 env:
   # What the .ipa is called (no build number in the name).
@@ -102,7 +115,8 @@ env:
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 90
+    # The build plus up to an hour publishing the .ipa on trulysuite.com.
+    timeout-minutes: 150
     defaults:
       run:
         working-directory: ${{ inputs.folder }}
@@ -408,6 +422,27 @@ jobs:
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
           mkdir -p out
           cp build/adhoc/*.ipa "out/$OUT.ipa"
+
+      # The ad hoc .ipa and its install manifest published on trulysuite.com
+      # (upload_build.sh; /downloads/ serves them, and the iPhone pill's
+      # itms-services:// link reads the manifest). Before sealing, which
+      # encrypts out/ in place.
+      - name: Publish the .ipa on trulysuite.com
+        if: ${{ inputs.signed }}
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          BUILD_UPLOAD_TOKEN: ${{ secrets.BUILD_UPLOAD_TOKEN }}
+          BUILD_UPLOAD_URL: ${{ secrets.BUILD_UPLOAD_URL }}
+          BUILD_PUBLISH: ${{ inputs.publish }}
+          SHORT: ${{ inputs.short }}
+        run: |
+          if [ ! -f "out/$OUT.ipa" ]; then echo "No ad hoc .ipa: nothing to publish."; exit 0; fi
+          PUB="$RUNNER_TEMP/publish"; rm -rf "$PUB"; mkdir -p "$PUB"
+          cp "out/$OUT.ipa" "$PUB/"
+          SITE="${BUILD_UPLOAD_URL:-https://trulysuite.com}"; SITE="${SITE%/}"
+          python3 -I "$GITHUB_WORKSPACE/.github/scripts/ipa_manifest.py" "$PUB/$OUT.ipa" "$PUB/$OUT.plist" "$SITE/downloads/$OUT.ipa"
+          bash "$GITHUB_WORKSPACE/.github/scripts/upload_build.sh" "$PUB" "$SHORT" ios "${{ github.run_id }}" "$BUILD_NUMBER"
 
       # Straight to App Store Connect; it shows in TestFlight once Apple has
       # processed it (a few minutes to an hour).

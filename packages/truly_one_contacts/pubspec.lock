@@ -1811,6 +1811,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_kept_files:
+    dependency: transitive
+    description:
+      path: "../truly_kept_files"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_live_transcriber:
     dependency: transitive
     description:
@@ -1913,6 +1920,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_profile"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_qr:
+    dependency: transitive
+    description:
+      path: "../truly_qr"
       relative: true
     source: path
     version: "0.1.0"

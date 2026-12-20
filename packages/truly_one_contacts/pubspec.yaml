@@ -38,10 +38,6 @@ dependencies:
     path: ../truly_session_share
   truly_permissions:
     path: ../truly_permissions
-  # Connect's Posts and Friends sub-tabs: the Feed's own pages (2026-12-18;
-  # truly_one already depends on it).
-  truly_broadcast:
-    path: ../truly_broadcast
   truly_profile:
     path: ../truly_profile
   truly_ui:

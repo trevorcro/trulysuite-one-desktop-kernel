@@ -88,6 +88,10 @@ dependencies:
     path: ../truly_notices
   truly_ui:
     path: ../truly_ui
+  # "Read a QR code from a picture" in the profile menu (2026-12-19); no
+  # permission.
+  truly_qr:
+    path: ../truly_qr
   truly_share_copy:
     path: ../truly_share_copy
   truly_permissions:

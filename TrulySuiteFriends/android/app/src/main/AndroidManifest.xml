@@ -70,8 +70,9 @@
     <permission android:name="com.trulysuite.permission.SEND_AUTO_REPLY" tools:node="remove" />
     <uses-permission android:name="com.trulysuite.permission.SEND_AUTO_REPLY" tools:node="remove" />
     <application
-        android:label="Truly One"
+        android:label="Truly One by Truly Suite"
         android:name="${applicationName}"
+        android:hasFragileUserData="true"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

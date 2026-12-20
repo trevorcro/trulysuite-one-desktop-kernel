@@ -14,13 +14,14 @@ dependencies:
     path: ../truly_ui
   mobile_scanner: 7.4.2
   # Windows: the camera (as truly_camera's Windows page), its pictures read
-  # for a QR code in Dart.
+  # for a QR code by truly_qr (zxing2, pure Dart; 2026-12-19).
   camera_platform_interface: ^2.10.0
   # Our copy (packages/camera_windows, 2026-11-02).
   camera_windows:
     path: ../camera_windows
-  image: ^4.3.0
-  zxing2: ^0.2.3
+  # The one reader of a picture's QR code; no permission of its own.
+  truly_qr:
+    path: ../truly_qr
 
 dev_dependencies:
   flutter_lints: ^4.0.0
