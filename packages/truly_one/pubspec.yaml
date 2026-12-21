@@ -54,6 +54,10 @@ dependencies:
     path: ../truly_pin_qr
   truly_broadcast:
     path: ../truly_broadcast
+  # Events, the calendar (the user asked, 2026-12-20): its pill, its card on
+  # Yourself, the today bar, the chat's invite card and pin, its pushes.
+  truly_calendar:
+    path: ../truly_calendar
   # Create, the creator studio's pill after the Feed (the user asked,
   # 2026-12-09: "CREATE A NEW EXPERIMENTAL MAIN MENU BOTTOM PILL").
   truly_create:

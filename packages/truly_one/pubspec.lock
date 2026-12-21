@@ -1611,6 +1611,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_calendar:
+    dependency: "direct main"
+    description:
+      path: "../truly_calendar"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_camera:
     dependency: "direct main"
     description:

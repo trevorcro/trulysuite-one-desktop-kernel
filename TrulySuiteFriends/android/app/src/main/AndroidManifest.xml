@@ -99,7 +99,9 @@
             </intent-filter>
             <!-- trulysuite.com's "Open in Truly One" (the user asked,
                  2026-11-22): trulyone://add/T401 (a public pin's invite) and
-                 trulyone://join?code=... (a sharing session), opened by the
+                 trulyone://join?code=... (a sharing session), and, since
+                 2026-12-21, trulyone://group?code=... (a group's invite
+                 link, /JoinGroup), opened by the
                  pages' intent:// links; MainActivity hands them to truly_one's
                  TrulyOneLinks. A custom scheme, not verified App Links. Truly
                  Suite Chat's manifest does not claim it. -->
@@ -109,6 +111,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="trulyone" android:host="add" />
                 <data android:scheme="trulyone" android:host="join" />
+                <data android:scheme="trulyone" android:host="group" />
             </intent-filter>
             <!-- In Android's share sheet (the user asked, 2026-10-27): words,
                  links, pictures, videos and files, one or several, to a Truly

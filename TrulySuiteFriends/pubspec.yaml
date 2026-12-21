@@ -19,6 +19,9 @@ dependencies:
     path: ../packages/truly_one
   truly_one_contacts:
     path: ../packages/truly_one_contacts
+  # Events, the calendar (2026-12-20); wired in by truly_one.
+  truly_calendar:
+    path: ../packages/truly_calendar
   # The party easter egg (2026-11-27): Windows, Truly ID 1568 only.
   truly_parody_voice:
     path: ../packages/truly_parody_voice

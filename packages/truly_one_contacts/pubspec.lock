@@ -1643,6 +1643,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_calendar:
+    dependency: transitive
+    description:
+      path: "../truly_calendar"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_camera:
     dependency: transitive
     description:
@@ -1685,6 +1692,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_contact_control:
+    dependency: "direct main"
+    description:
+      path: "../truly_contact_control"
+      relative: true
+    source: path
+    version: "0.2.0"
   truly_contact_stores:
     dependency: "direct main"
     description:
@@ -1811,6 +1825,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_hide_block:
+    dependency: transitive
+    description:
+      path: "../truly_hide_block"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_kept_files:
     dependency: transitive
     description:
@@ -1892,6 +1913,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_permissions"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_person_rules:
+    dependency: transitive
+    description:
+      path: "../truly_person_rules"
       relative: true
     source: path
     version: "0.1.0"
@@ -2000,6 +2028,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_telephony:
+    dependency: transitive
+    description:
+      path: "../truly_telephony"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_transcriber:
     dependency: transitive
     description:
@@ -2025,6 +2060,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_ui"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_unseen_notifications:
+    dependency: transitive
+    description:
+      path: "../truly_unseen_notifications"
       relative: true
     source: path
     version: "0.1.0"

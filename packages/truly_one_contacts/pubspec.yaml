@@ -42,6 +42,14 @@ dependencies:
     path: ../truly_profile
   truly_ui:
     path: ../truly_ui
+  # Contact control (the user, 2026-12-21: Truly One as the one place to
+  # set every person's limits and blocks, phase 2): its screens, a member's
+  # limits, the account's encrypted sync. Brings truly_person_rules,
+  # truly_hide_block and truly_telephony (no Play-restricted or dangerous
+  # permission: READ_CONTACTS and POST_NOTIFICATIONS, which Truly One has,
+  # and our own signature permissions).
+  truly_contact_control:
+    path: ../truly_contact_control
 
 # As truly_one (webcrypto's and flutter_soloud's hooks).
 dependency_overrides:

@@ -1,0 +1,40 @@
+name: truly_calendar
+description: "Truly One's calendar, Events (the user asked, 2026-12-20: \"build calendar feature\"): events with friends or a group chat, answers, proposed times, repeats, alerts sent by the server, the today / tomorrow bar, the chat's pinned event and its invite card (TMEVT1), and .ics for the phone's own calendar. The server keeps only times and answers; the words travel end-to-end encrypted in the chat. Never on truly_chat_simple: Truly One wires the two together through TrulyCalendar's hooks."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The account's token and id, appearOnlineFirst (DESIGN DECISION #2),
+  # KeptJson for the details and the snoozes; it passes truly_api_client's
+  # ApiClient on.
+  truly_account:
+    path: ../truly_account
+  truly_api_client:
+    path: ../truly_api_client
+  # Friends' names and colours, for faces and the invite list.
+  truly_friends:
+    path: ../truly_friends
+  # MemberPicture, MemberProfilePage and the one people picker
+  # (pickFriends) for "Invite friends".
+  truly_profile:
+    path: ../truly_profile
+  # The place picked on the Map (pickMapSpot) and its small still map
+  # (TrulyMapPreview).
+  truly_map:
+    path: ../truly_map
+  truly_ui:
+    path: ../truly_ui
+  # The .ics file through the share sheet (feature 14, no calendar
+  # permission): the version every Truly package pins.
+  share_plus: 13.3.1
+  # "Add to my calendar" opens Google Calendar's own add-an-event page.
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
