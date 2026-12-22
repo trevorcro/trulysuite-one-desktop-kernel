@@ -40,6 +40,10 @@ dependencies:
   # rotation, the stitcher and the viewer; the capture screen is here.
   truly_panorama:
     path: ../truly_panorama
+  # "Camera is off" with Open Settings when camera access was refused
+  # (TrulyAccessGate, 2026-12-21: an iPhone's refused camera spun for ever).
+  truly_permissions:
+    path: ../truly_permissions
   # The AR sphere (2026-12-16, the user: tell moving the phone from turning
   # it): Google Play Services for AR on Android, optional (offered only
   # where ARCore runs). No permission of its own, no INTERNET, no cloud

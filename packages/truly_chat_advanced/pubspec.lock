@@ -159,6 +159,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  charcode:
+    dependency: transitive
+    description:
+      name: charcode
+      sha256: fb0f1107cac15a5ea6ef0a6ef71a807b9e4267c713bb93e00e92d737cc8dbd8a
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.4.0"
   clock:
     dependency: transitive
     description:
@@ -557,6 +565,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_tts:
+    dependency: "direct main"
+    description:
+      name: flutter_tts
+      sha256: ce5eb209b40e95f2f4a1397116c87ab2fcdff32257d04ed7a764e75894c03775
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.2.5"
   flutter_web_plugins:
     dependency: transitive
     description: flutter
@@ -1541,6 +1557,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_arcore:
+    dependency: transitive
+    description:
+      path: "../truly_arcore"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_audio_editor:
     dependency: "direct main"
     description:
@@ -1706,6 +1729,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_profile"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_qr:
+    dependency: transitive
+    description:
+      path: "../truly_qr"
       relative: true
     source: path
     version: "0.1.0"
@@ -2084,6 +2114,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.0"
+  zxing2:
+    dependency: transitive
+    description:
+      name: zxing2
+      sha256: "2677c49a3b9ca9457cb1d294fd4bd5041cac6aab8cdb07b216ba4e98945c684f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.4"
 sdks:
   dart: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"

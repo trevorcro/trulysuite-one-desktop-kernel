@@ -50,6 +50,10 @@ dependencies:
   # and our own signature permissions).
   truly_contact_control:
     path: ../truly_contact_control
+  # The Phone contacts card on the Friends tab (TrulyBroadcast.friendsCards,
+  # 2026-12-21); truly_one has it already.
+  truly_broadcast:
+    path: ../truly_broadcast
 
 # As truly_one (webcrypto's and flutter_soloud's hooks).
 dependency_overrides:

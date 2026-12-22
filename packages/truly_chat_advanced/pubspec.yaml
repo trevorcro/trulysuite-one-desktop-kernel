@@ -106,6 +106,10 @@ dependencies:
   # The ringback a caller hears while a Truly call rings (2026-11-02);
   # already in the build through truly_media.
   audioplayers: ^6.8.1
+  # The phone's own voice, saying "They would like to end the call, click
+  # End Call" when an ask to end it together waits 5 s (the user,
+  # 2026-12-21). No permission.
+  flutter_tts: ^4.2.5
 
 # Never truly_hub, truly_telephony, truly_sms or truly_sms_request: Friends
 # gets no SMS or phone permissions (the user, 2026-10-22).
