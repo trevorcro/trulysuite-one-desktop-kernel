@@ -373,6 +373,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.2"
+  truly_file_source:
+    dependency: "direct main"
+    description:
+      path: "../truly_file_source"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_ui:
     dependency: "direct main"
     description:

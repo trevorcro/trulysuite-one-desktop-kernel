@@ -1,0 +1,35 @@
+name: truly_find_ring
+description: "A phone answering its owner's pushed device commands with the app closed (out of truly_find_device, the user asked 2026-12-21: \"ring and loud ping only in both cloud apps... separate them from the truly_locate package\"): RING, STOP_RING and LOUD_PING rung natively the moment the push comes (FindPushReceiver, a shortService foreground ring, its page over the lock screen), \"Let it ring\", the claim and the result through /api/commands, what this device answers reported to the server, and FindAnswerer, the plug-in other packages fill for their own commands (truly_find_device's locate and battery, truly_cloud_text's texts, truly_locate_remote_record's photos). No location, ever."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  # The calls that claim and answer a command, as a device not in front.
+  truly_api_client:
+    path: ../truly_api_client
+  # The account's token (and the stored one in a push's own isolate), and
+  # the browser ring's page over the app.
+  truly_account:
+    path: ../truly_account
+  # LoudRing (android/), the ring itself; the browser's chime.
+  truly_ringtones:
+    path: ../truly_ringtones
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The push that rings, the ring, and its page over the lock screen
+  # (android/). Elsewhere a browser rings while the app is open (WebRing).
+  plugin:
+    platforms:
+      android:
+        package: com.trulysuite.truly_find_ring
+        pluginClass: TrulyFindRingPlugin

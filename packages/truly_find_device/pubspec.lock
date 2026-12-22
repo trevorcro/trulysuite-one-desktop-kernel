@@ -1207,6 +1207,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_find_ring:
+    dependency: "direct main"
+    description:
+      path: "../truly_find_ring"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_folder_access:
     dependency: transitive
     description:
@@ -1271,7 +1278,7 @@ packages:
     source: path
     version: "0.1.0"
   truly_ringtones:
-    dependency: "direct main"
+    dependency: transitive
     description:
       path: "../truly_ringtones"
       relative: true

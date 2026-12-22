@@ -95,6 +95,11 @@ dependencies:
   # Truly calls (the user decided, 2026-10-23: part of Advanced), WebRTC as
   # All In One's; camera and microphone only, never phone permissions.
   flutter_webrtc: 1.6.2+hotfix.3
+  # A beam's channel, 16 KB chunks with back-pressure, the gathered
+  # description and the ICE servers (STUN and the TURN relay), shared with
+  # Cloud File Server by Truly since 2026-12-21.
+  truly_data_channel:
+    path: ../truly_data_channel
   # A call recorded in the browser (2026-10-28): its streams and Web Audio.
   dart_webrtc: any
   web: ^1.1.0

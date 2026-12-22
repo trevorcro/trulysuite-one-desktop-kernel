@@ -1,4 +1,4 @@
-package com.trulysuite.truly_find_device
+package com.trulysuite.truly_find_ring
 
 import android.app.Activity
 import android.graphics.Color

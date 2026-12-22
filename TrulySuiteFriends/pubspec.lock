@@ -1861,6 +1861,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_data_channel:
+    dependency: transitive
+    description:
+      path: "../packages/truly_data_channel"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_device:
     dependency: transitive
     description:
@@ -1945,10 +1952,24 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_file_source:
+    dependency: transitive
+    description:
+      path: "../packages/truly_file_source"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_find_device:
     dependency: transitive
     description:
       path: "../packages/truly_find_device"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_find_ring:
+    dependency: transitive
+    description:
+      path: "../packages/truly_find_ring"
       relative: true
     source: path
     version: "0.1.0"

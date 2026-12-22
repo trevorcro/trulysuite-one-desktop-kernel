@@ -1,4 +1,4 @@
-package com.trulysuite.truly_find_device
+package com.trulysuite.truly_find_ring
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -14,10 +14,10 @@ import android.util.Log
  * starts ringing at once, a stop stops it. Android hands Firebase's push
  * broadcast to every receiver of it in the app, so firebase_messaging's
  * own still runs the Dart handler, which claims the command and says how
- * it went (TrulyFindDevice.answerFromPush).
+ * it went (TrulyFindRing.answerFromPush).
  *
- * Only when this device's "Calls from yourself" (the Lost Device card,
- * kept in shared_preferences) lets it ring.
+ * Only when this device's "Let it ring" (kept in shared_preferences) lets
+ * it ring.
  */
 class FindPushReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -27,8 +27,8 @@ class FindPushReceiver : BroadcastReceiver() {
             val command = extras.getString("command") ?: return
             when (extras.getString("find")) {
                 "ring" -> {
-                    // "Calls from yourself" (this device's): a ring needs
-                    // only it; "Find my devices" is for locating.
+                    // "Let it ring" (this device's): a ring needs only it;
+                    // "Find my devices" is for locating (truly_find_device).
                     if (!FindPrefs.ringOn(context)) return
                     // Another Truly app on this phone was asked ("lead":
                     // "false", the user asked 2026-11-11): it rings, not
@@ -145,25 +145,18 @@ data class FindRing(
 }
 
 /**
- * The card's settings, as Dart's shared_preferences keeps them
- * (FlutterSharedPreferences, keys "flutter.<key>"), and how each ring
- * ended, for Dart to read back.
+ * "Let it ring", as Dart's shared_preferences keeps it
+ * (FlutterSharedPreferences, keys "flutter.<key>"; the key kept from when
+ * this was truly_find_device's, so a phone keeps its choice), and how each
+ * ring ended, for Dart to read back.
  */
 object FindPrefs {
     private const val PREFS = "FlutterSharedPreferences"
-    private const val FIND = "flutter.truly_find_device.find"
     private const val RING = "flutter.truly_find_device.ring"
     private const val ENDED = "flutter.truly_find_device.ended."
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    /**
-     * Off until turned on, after the disclosure of what is sent (the user
-     * asked, 2026-11-25, for Google Play's User Data policy; on unless
-     * turned off before). The same default as Dart's TrulyFindDevice.
-     */
-    fun findOn(context: Context): Boolean = prefs(context).getBoolean(FIND, false)
 
     fun ringOn(context: Context): Boolean = prefs(context).getBoolean(RING, true)
 

@@ -1,63 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Find Your Device (the user asked, 2026-11-09): a lost phone rung at
-     full volume from another of the owner's devices, with the app closed,
-     over the lock screen. An app that depends on truly_find_device takes
-     these with it; one that does not never has them.
+<!-- Find Your Device (the user asked, 2026-11-09). The ring (its push, its
+     service, its page over the lock screen, and their permissions) is
+     truly_find_ring's since 2026-12-21, merged in through it.
 
      No location permission here: where the phone is comes through truly_map
      (while the app is in use) and, for an app that opts in, through
      truly_location_always ("Allow all the time"). -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- The ring runs as a short foreground service (Android 14+:
-         shortService, no extra permission), started from the push. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Its page over the lock screen ("Finding this phone"). Android 14+
-         gives this by default only to calling and alarm apps: elsewhere the
-         ring still sounds, with a heads-up notification instead. -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- The alarm stream raised to its top while it rings, put back after. -->
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Do Not Disturb lifted while it rings and put back after (2026-11-10:
-         the ring supersedes it), once the user gives Do Not Disturb access
-         in Android's settings; the flashlight blinks (torch mode needs no
-         camera permission). -->
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-
-    <application>
-        <!-- Beside firebase_messaging's own receiver (which still runs the
-             Dart handler): a find push rings at once, with no Dart. -->
-        <receiver
-            android:name="com.trulysuite.truly_find_device.FindPushReceiver"
-            android:exported="true"
-            android:permission="com.google.android.c2dm.permission.SEND">
-            <intent-filter>
-                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
-            </intent-filter>
-        </receiver>
-        <receiver
-            android:name="com.trulysuite.truly_find_device.FindStopReceiver"
-            android:exported="false" />
-        <service
-            android:name="com.trulysuite.truly_find_device.FindRingService"
-            android:exported="false"
-            android:foregroundServiceType="shortService"
-            tools:targetApi="34" />
-        <activity
-            android:name="com.trulysuite.truly_find_device.FindRingActivity"
-            android:exported="false"
-            android:launchMode="singleInstance"
-            android:excludeFromRecents="true"
-            android:taskAffinity="${applicationId}.find"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
-            tools:targetApi="27" />
-        <!-- A closed phone woken to photograph or record is
-             truly_locate_remote_record's (2026-11-16), only in an app that
-             chose it. -->
-    </application>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 </manifest>

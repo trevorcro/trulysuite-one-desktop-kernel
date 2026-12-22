@@ -1,8 +1,6 @@
-// Find Your Device's Android side (the user asked, 2026-11-09): the push
-// that rings a lost phone (FindPushReceiver), the ring itself
-// (FindRingService, with truly_ringtones' LoudRing), and the page over the
-// lock screen (FindRingActivity). Laid out as truly_ringtones'
-// build.gradle.kts.
+// Find Your Device's Android side (the user asked, 2026-11-09): the
+// "location sent" notice only, since the ring moved to truly_find_ring
+// (2026-12-21). Laid out as truly_ringtones' build.gradle.kts.
 group = "com.trulysuite.truly_find_device"
 version = "1.0"
 
@@ -65,8 +63,8 @@ android {
     }
 
     dependencies {
-        // The loud ring, shared with whatever else rings that way.
-        implementation(project(":truly_ringtones"))
+        // The ring's notification channel (FindRingService.channelId).
+        implementation(project(":truly_find_ring"))
         // NotificationCompat, ServiceCompat.
         implementation("androidx.core:core:1.13.1")
     }

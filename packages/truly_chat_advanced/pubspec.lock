@@ -1606,6 +1606,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_data_channel:
+    dependency: "direct main"
+    description:
+      path: "../truly_data_channel"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_device:
     dependency: transitive
     description:
@@ -1645,6 +1652,13 @@ packages:
     dependency: transitive
     description:
       path: "../truly_ffmpeg"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_file_source:
+    dependency: transitive
+    description:
+      path: "../truly_file_source"
       relative: true
     source: path
     version: "0.1.0"

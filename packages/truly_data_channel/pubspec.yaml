@@ -1,0 +1,25 @@
+name: truly_data_channel
+description: "Bytes over a WebRTC data channel, one copy for every Truly app (2026-12-21, out of truly_chat_advanced's file_beam.dart: Cloud File Server by Truly's DESIGN.md section 10). DataPipe (a channel whose early frames are held until its handlers are set), 16 KB chunks with back-pressure (paused over 1 MB queued, on again under 512 KB), the gathered description (set, then wait up to 3 s for the addresses), the ICE servers (Google's STUN and serverws's TURN relay, GET /api/calls/relay), and an in-memory pipe pair for tests. Web-safe: flutter_webrtc's browser implementation on the web; no dart:io, no account."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The data channels and peer connections, pinned as truly_chat_advanced
+  # pins it (one version in every app).
+  flutter_webrtc: 1.6.2+hotfix.3
+  # GET /api/calls/relay (IceRelay): the TURN servers and their short-lived
+  # logins. The caller hands in the bearer token: no account package here,
+  # so the Command Center can use it without truly_account.
+  truly_api_client:
+    path: ../truly_api_client
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter

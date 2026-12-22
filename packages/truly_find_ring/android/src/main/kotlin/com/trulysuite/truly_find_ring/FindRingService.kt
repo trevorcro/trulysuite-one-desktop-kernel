@@ -1,4 +1,4 @@
-package com.trulysuite.truly_find_device
+package com.trulysuite.truly_find_ring
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -33,8 +33,8 @@ import java.util.concurrent.CopyOnWriteArraySet
  */
 class FindRingService : Service() {
     companion object {
-        private const val ACTION_RING = "com.trulysuite.truly_find_device.RING"
-        private const val ACTION_STOP = "com.trulysuite.truly_find_device.STOP"
+        private const val ACTION_RING = "com.trulysuite.truly_find_ring.RING"
+        private const val ACTION_STOP = "com.trulysuite.truly_find_ring.STOP"
         const val CHANNEL = "find_device"
         const val NOTIFICATION_ID = 7601
 
@@ -76,6 +76,8 @@ class FindRingService : Service() {
             }
         }
 
+        /** Find Your Device's notification channel (truly_find_device's
+         *  "location sent" notice uses it too). */
         fun channelId(context: Context): String {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val manager = context.getSystemService(NotificationManager::class.java)
