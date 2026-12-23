@@ -8,8 +8,13 @@ environment:
   flutter: ">=3.22.0"
 
 dependencies:
-  # Truly One in Android's share sheet (services/share_in.dart, 2026-10-27).
+  # Truly One in the share sheet (services/share_in.dart, 2026-10-27):
+  # Android through truly_share_receive since 2026-12-22; the iPhone's
+  # Share Extension (RSIShareViewController) still through
+  # receive_sharing_intent, which truly_share_receive has no iPhone side for.
   receive_sharing_intent: ^1.9.0
+  truly_share_receive:
+    path: ../truly_share_receive
   flutter:
     sdk: flutter
   truly_chat_simple:

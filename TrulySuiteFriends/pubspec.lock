@@ -2183,6 +2183,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_share_receive:
+    dependency: transitive
+    description:
+      path: "../packages/truly_share_receive"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_shared_store:
     dependency: transitive
     description:

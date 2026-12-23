@@ -17,7 +17,7 @@
 #   - exports an ad hoc .ipa (artifact "ios-ipa") for the iPhones registered
 #     in the developer account, and PUBLISHES it on trulysuite.com with its
 #     install manifest (TrulySuite-<name>-iOS.ipa and .plist, made here by
-#     .github/scripts/ipa_manifest.py; sent by upload_build.sh, then served
+#     .github/scripts/ipa_manifest.py; sent by publish_build.py, then served
 #     at https://trulysuite.com/downloads/; the user, 2026-12-18: "ALL GITHUB
 #     BUILDS BY DEFAULT SHOULD BE PUSHED TO TRULYSUITE.COM"; secret
 #     BUILD_UPLOAD_TOKEN, publish: false leaves them private), and
@@ -103,6 +103,11 @@ on:
         description: Publish the ad hoc .ipa on trulysuite.com (false sends it private)
         type: string
         default: 'true'
+
+permissions:
+  # write: the .ipa goes into a GitHub Release of this repo, which
+  # trulysuite.com pulls from (publish_build.py; the user, 2026-12-22).
+  contents: write
 
 env:
   # What the .ipa is called (no build number in the name).
@@ -424,7 +429,7 @@ jobs:
           cp build/adhoc/*.ipa "out/$OUT.ipa"
 
       # The ad hoc .ipa and its install manifest published on trulysuite.com
-      # (upload_build.sh; /downloads/ serves them, and the iPhone pill's
+      # (publish_build.py; /downloads/ serves them, and the iPhone pill's
       # itms-services:// link reads the manifest). Before sealing, which
       # encrypts out/ in place.
       - name: Publish the .ipa on trulysuite.com
@@ -432,6 +437,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 60
         env:
+          GH_TOKEN: ${{ github.token }}
           BUILD_UPLOAD_TOKEN: ${{ secrets.BUILD_UPLOAD_TOKEN }}
           BUILD_UPLOAD_URL: ${{ secrets.BUILD_UPLOAD_URL }}
           BUILD_PUBLISH: ${{ inputs.publish }}
@@ -442,7 +448,7 @@ jobs:
           cp "out/$OUT.ipa" "$PUB/"
           SITE="${BUILD_UPLOAD_URL:-https://trulysuite.com}"; SITE="${SITE%/}"
           python3 -I "$GITHUB_WORKSPACE/.github/scripts/ipa_manifest.py" "$PUB/$OUT.ipa" "$PUB/$OUT.plist" "$SITE/downloads/$OUT.ipa"
-          bash "$GITHUB_WORKSPACE/.github/scripts/upload_build.sh" "$PUB" "$SHORT" ios "${{ github.run_id }}" "$BUILD_NUMBER"
+          python3 -I "$GITHUB_WORKSPACE/.github/scripts/publish_build.py" "$PUB" "$SHORT" ios "${{ github.run_id }}" "$BUILD_NUMBER"
 
       # Straight to App Store Connect; it shows in TestFlight once Apple has
       # processed it (a few minutes to an hour).

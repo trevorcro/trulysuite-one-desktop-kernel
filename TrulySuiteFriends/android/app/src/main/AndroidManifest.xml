@@ -113,9 +113,26 @@
                 <data android:scheme="trulyone" android:host="join" />
                 <data android:scheme="trulyone" android:host="group" />
             </intent-filter>
-            <!-- In Android's share sheet (the user asked, 2026-10-27): words,
-                 links, pictures, videos and files, one or several, to a Truly
-                 chat (truly_chat_advanced's TrulyShareIn). -->
+            <!-- Yourself, Truly Broadcast and the friends last chatted with,
+                 right in the share sheet (the user asked, 2026-10-28): the
+                 share targets their sharing shortcuts use (ShareShortcuts;
+                 res/xml/shortcuts.xml aims them at ShareReceiveActivity). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+        <!-- In Android's share sheet (the user asked, 2026-10-27): words,
+             links, pictures, videos and files, one or several, to a Truly
+             chat (truly_chat_advanced's TrulyShareIn). Since 2026-12-22 (the
+             user: a shared song took a while to show in the chat)
+             truly_share_receive's door: what came is copied off the main
+             thread, then MainActivity is opened with it; no longer
+             receive_sharing_intent on MainActivity, which copied on the main
+             thread and crashed the app on an unreadable file. Declared before
+             the alias below, which needs its target first. -->
+        <activity
+            android:name="org.unifiedhub.truly_share_receive.ShareReceiveActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -134,21 +151,15 @@
                 <data android:mimeType="application/*" />
                 <data android:mimeType="*/*" />
             </intent-filter>
-            <!-- Yourself, Truly Broadcast and the friends last chatted with,
-                 right in the share sheet (the user asked, 2026-10-28): the
-                 share targets their sharing shortcuts use (ShareShortcuts). -->
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
         </activity>
         <!-- "Truly Broadcast" as an entry of its own in Android's share sheet
-             (the user asked, 2026-10-28): MainActivity again, and what comes
-             through it goes straight to the broadcast sheet (MainActivity
-             tells it by this name). Words, pictures and videos, as a
-             broadcast takes. -->
+             (the user asked, 2026-10-28): the share door again, and what
+             comes through it goes straight to the broadcast sheet (TrulyShareIn
+             tells it by this name, SharedIn.via). Words, pictures and videos,
+             as a broadcast takes. -->
         <activity-alias
             android:name=".ShareToBroadcast"
-            android:targetActivity=".MainActivity"
+            android:targetActivity="org.unifiedhub.truly_share_receive.ShareReceiveActivity"
             android:label="Truly One Feed"
             android:icon="@mipmap/ic_launcher"
             android:exported="true">
