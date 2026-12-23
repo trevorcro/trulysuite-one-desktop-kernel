@@ -160,8 +160,10 @@ def main(argv):
     if not run.isdigit():
         error("Publish", f"The run id must be a number, not '{run}'.")
         return 1
-    publish = os.environ.get("BUILD_PUBLISH", "true").strip().lower() not in ("false", "0", "no")
-    url = os.environ.get("BUILD_UPLOAD_URL", "https://trulysuite.com").strip().rstrip("/")
+    # A workflow passes an unset secret or input as "": empty means the default,
+    # as bash's ${VAR:-default} did (the first test sweep, 2026-12-23).
+    publish = (os.environ.get("BUILD_PUBLISH", "").strip().lower() or "true") not in ("false", "0", "no")
+    url = (os.environ.get("BUILD_UPLOAD_URL", "").strip() or "https://trulysuite.com").rstrip("/")
     repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     tag = f"{platform}-{run}"
 
