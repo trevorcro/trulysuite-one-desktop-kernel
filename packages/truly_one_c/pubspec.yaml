@@ -1,0 +1,56 @@
+name: truly_one_c
+description: "Truly One, version C of its redesigned interface (the user asked, 2026-12-24): a bottom tab bar (Chats, Connect, Feed, Map, You), a plain chat list with search always in sight, a You page with everything else one tap away, and Settings as a list of subjects. Only the look: the start-up, the engines and every feature screen are truly_one's and the feature packages' own."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  # Apple's own icons on an iPhone's bars and rows.
+  cupertino_icons: ^1.0.8
+  # The start-up (runTrulyOne), what the home does (TrulyOneHomeCore) and
+  # the Settings cards.
+  truly_one:
+    path: ../truly_one
+  # The Connect tab's page (TrulyOneContacts.sessionsPage).
+  truly_one_contacts:
+    path: ../truly_one_contacts
+  truly_account:
+    path: ../truly_account
+  truly_profile:
+    path: ../truly_profile
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  truly_chat_ui:
+    path: ../truly_chat_ui
+  truly_chat_advanced:
+    path: ../truly_chat_advanced
+  truly_broadcast:
+    path: ../truly_broadcast
+  truly_create:
+    path: ../truly_create
+  truly_camera:
+    path: ../truly_camera
+  truly_transcriber:
+    path: ../truly_transcriber
+  # Whether this account moderates (Settings' Moderation row).
+  truly_moderation:
+    path: ../truly_moderation
+  truly_ui:
+    path: ../truly_ui
+
+# As truly_one: webcrypto (truly_e2e) and flutter_soloud disagree on these.
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

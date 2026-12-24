@@ -17,6 +17,9 @@ dependencies:
     sdk: flutter
   truly_one:
     path: ../packages/truly_one
+  # Its interface (home, bars, Settings) since 2026-12-24, over truly_one.
+  truly_one_c:
+    path: ../packages/truly_one_c
   truly_one_contacts:
     path: ../packages/truly_one_contacts
   # Events, the calendar (2026-12-20); wired in by truly_one.
