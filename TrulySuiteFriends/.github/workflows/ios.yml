@@ -119,7 +119,8 @@ env:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Build rule 25: GitHub is short of Apple silicon Macs (macos-latest).
+    runs-on: macos-26-intel
     # The build plus up to an hour publishing the .ipa on trulysuite.com.
     timeout-minutes: 150
     defaults:

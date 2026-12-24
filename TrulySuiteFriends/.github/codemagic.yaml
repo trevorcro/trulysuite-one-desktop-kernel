@@ -73,14 +73,10 @@ workflows:
         - $HOME/.pub-cache
         - $HOME/Library/Caches/CocoaPods
 
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
-      cancel_previous_builds: true
+    # No triggering section, ever (the user, 2026-12-23: "MAKE SURE
+    # CODEMAGIC PROJECTS DO NOT GET KICKED OFF AUTOMATICALLY EVER - THEY
+    # MUST BE MANUALLY STARTED"): a push builds nothing; a build is started
+    # by hand (Start new build) only.
 
     scripts:
       - name: Layout
