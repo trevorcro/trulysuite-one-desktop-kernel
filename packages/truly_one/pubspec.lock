@@ -1675,6 +1675,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_data_channel:
+    dependency: transitive
+    description:
+      path: "../truly_data_channel"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_device:
     dependency: transitive
     description:
@@ -1763,6 +1770,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_find_device"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_find_ring:
+    dependency: transitive
+    description:
+      path: "../truly_find_ring"
       relative: true
     source: path
     version: "0.1.0"
@@ -1857,6 +1871,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_phone_calendar:
+    dependency: "direct main"
+    description:
+      path: "../truly_phone_calendar"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_photo_editor:
     dependency: "direct main"
     description:
@@ -1906,6 +1927,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_save:
+    dependency: transitive
+    description:
+      path: "../truly_save"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_security:
     dependency: "direct main"
     description:
@@ -1924,6 +1952,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_share_copy"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_share_receive:
+    dependency: transitive
+    description:
+      path: "../truly_share_receive"
       relative: true
     source: path
     version: "0.1.0"

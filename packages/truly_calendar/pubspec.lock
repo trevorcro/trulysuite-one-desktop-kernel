@@ -705,7 +705,7 @@ packages:
     source: hosted
     version: "1.1.1"
   share_plus:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: share_plus
       sha256: db40767f130189d53f3ae8a6393c217ff4a492da1baff718a9873679c0c00224
@@ -872,10 +872,24 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_ics:
+    dependency: "direct main"
+    description:
+      path: "../truly_ics"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_map:
     dependency: "direct main"
     description:
       path: "../truly_map"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_open_file:
+    dependency: transitive
+    description:
+      path: "../truly_open_file"
       relative: true
     source: path
     version: "0.1.0"
@@ -925,7 +939,7 @@ packages:
     source: hosted
     version: "0.7.0"
   url_launcher:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: url_launcher
       sha256: e8cc955c97e06df9879140a1fe301f3d493f01b7c62dec7f46834be31d7e9fda

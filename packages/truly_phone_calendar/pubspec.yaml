@@ -1,0 +1,27 @@
+name: truly_phone_calendar
+description: "Reading the phone's own calendar (the user asked, 2026-12-25), on the phone only. The one package with READ_CALENDAR (Android) and EventKit (iPhone): only an app that shows the phone's events depends on it. Writing an event needs no permission and is truly_ui's TrulyPhoneCalendar."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # An iPhone app that has this package needs NSCalendarsUsageDescription
+  # and NSCalendarsFullAccessUsageDescription in its Info.plist, or App
+  # Store Connect refuses it (ITMS-90683) and asking crashes it.
+  plugin:
+    platforms:
+      android:
+        package: com.trulysuite.truly_phone_calendar
+        pluginClass: TrulyPhoneCalendarPlugin
+      ios:
+        pluginClass: TrulyPhoneCalendarPlugin

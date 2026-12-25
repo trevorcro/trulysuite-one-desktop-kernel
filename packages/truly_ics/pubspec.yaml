@@ -1,0 +1,27 @@
+name: truly_ics
+description: "Events as iCalendar (.ics) files: written, read, shared, and added to the phone's calendar (taken out of truly_calendar 2026-12-25, when Truly Suite Email needed the same). No calendar permission."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # TrulyPhoneCalendar (the calendar app's new event screen) and the notice.
+  truly_ui:
+    path: ../truly_ui
+  # Several events at once: the .ics opened in the phone's calendar app.
+  truly_open_file:
+    path: ../truly_open_file
+  path_provider: ^2.1.6
+  share_plus: 13.3.1
+  # Google Calendar's own add-an-event page, where there is no calendar app.
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter

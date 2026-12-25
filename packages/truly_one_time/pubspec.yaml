@@ -1,0 +1,54 @@
+name: truly_one_time
+description: "The One-Time Reel (the user asked, 2026-12-25): a photo (tap) or a video (hold) taken with the selfie camera inside the Reels place, words, music and captions put on it, then sent to your phone, posted as a One-Time Reel, or sent to friends, Yourself, groups and circles, each of whom sees it once. Only this flow's screens: the camera view is truly_camera's, the words and song picker truly_video_editor_minimal's, the rendering truly_ffmpeg's, the post truly_broadcast's, the chat sends truly_chat_ui's."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: ^6.8.1
+  path_provider: ^2.1.6
+  video_player: ^2.14.0
+  truly_ui:
+    path: ../truly_ui
+  truly_media:
+    path: ../truly_media
+  # Where a One-Time Reel sent to "Your phone" goes, and the words saying so.
+  truly_save:
+    path: ../truly_save
+  truly_ffmpeg:
+    path: ../truly_ffmpeg
+  # SelfieSnapView, and the Camera's own screen where it cannot be drawn
+  # inside a page.
+  truly_camera:
+    path: ../truly_camera
+  # The words placed on it and the song picker (placed_words.dart).
+  truly_video_editor_minimal:
+    path: ../truly_video_editor_minimal
+  # Posting it (Broadcasts.post with oneTime).
+  truly_broadcast:
+    path: ../truly_broadcast
+  truly_chat_simple:
+    path: ../truly_chat_simple
+  # The chats in the Chats list's own order (ChatListing) and the sends
+  # (sendOneTimeReel).
+  truly_chat_ui:
+    path: ../truly_chat_ui
+  # ApiException (a refused post's own words).
+  truly_account:
+    path: ../truly_account
+  truly_profile:
+    path: ../truly_profile
+
+# As truly_one: webcrypto (truly_e2e) and flutter_soloud disagree on these.
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

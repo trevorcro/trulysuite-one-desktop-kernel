@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reading the phone's own calendar (the user asked, 2026-12-25), merged
+     into the app that uses it. The one package declaring READ_CALENDAR.
+     Never WRITE_CALENDAR: an event is added through the calendar app's own
+     screen (truly_ui's TrulyPhoneCalendar). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+</manifest>

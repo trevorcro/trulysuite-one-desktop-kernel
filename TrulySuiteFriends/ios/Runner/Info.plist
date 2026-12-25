@@ -78,6 +78,10 @@
 	<string>Save photos and videos you receive or take to your photo library.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Your contacts put names to phone numbers, show the friends you have in common, and let you choose contacts to share in a sharing session. They stay on this iPhone unless you choose to share or back them up.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>If you turn it on, your calendar's events show beside your Truly One events and in the reminder for today and tomorrow. They stay on this iPhone.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>If you turn it on, your calendar's events show beside your Truly One events and in the reminder for today and tomorrow. They stay on this iPhone, and Truly One never changes them.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Sharing sessions connect directly to the phones next to you over your Wi-Fi.</string>
 	<!-- A push may wake the app for a moment in the background: a message

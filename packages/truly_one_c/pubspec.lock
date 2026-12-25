@@ -1745,7 +1745,7 @@ packages:
     source: path
     version: "0.1.0"
   truly_calendar:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       path: "../truly_calendar"
       relative: true
@@ -1954,6 +1954,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_ics:
+    dependency: transitive
+    description:
+      path: "../truly_ics"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_kept_files:
     dependency: transitive
     description:
@@ -2031,6 +2038,20 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_one_time:
+    dependency: "direct main"
+    description:
+      path: "../truly_one_time"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_open_file:
+    dependency: transitive
+    description:
+      path: "../truly_open_file"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_panorama:
     dependency: transitive
     description:
@@ -2049,6 +2070,13 @@ packages:
     dependency: transitive
     description:
       path: "../truly_person_rules"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_phone_calendar:
+    dependency: "direct dev"
+    description:
+      path: "../truly_phone_calendar"
       relative: true
     source: path
     version: "0.1.0"
@@ -2098,6 +2126,13 @@ packages:
     dependency: transitive
     description:
       path: "../truly_ringtones"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_save:
+    dependency: transitive
+    description:
+      path: "../truly_save"
       relative: true
     source: path
     version: "0.1.0"

@@ -160,7 +160,7 @@
         <activity-alias
             android:name=".ShareToBroadcast"
             android:targetActivity="org.unifiedhub.truly_share_receive.ShareReceiveActivity"
-            android:label="Truly One Feed"
+            android:label="Truly One Reels"
             android:icon="@mipmap/ic_launcher"
             android:exported="true">
             <intent-filter>

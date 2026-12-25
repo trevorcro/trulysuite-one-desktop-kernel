@@ -58,6 +58,10 @@ dependencies:
   # Yourself, the today bar, the chat's invite card and pin, its pushes.
   truly_calendar:
     path: ../truly_calendar
+  # The phone's own events beside them (the user asked, 2026-12-25; brings
+  # READ_CALENDAR and the iPhone's EventKit).
+  truly_phone_calendar:
+    path: ../truly_phone_calendar
   # Create, the creator studio's pill after the Feed (the user asked,
   # 2026-12-09: "CREATE A NEW EXPERIMENTAL MAIN MENU BOTTOM PILL").
   truly_create:
