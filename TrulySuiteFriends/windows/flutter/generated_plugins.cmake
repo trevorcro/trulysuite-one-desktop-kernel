@@ -13,6 +13,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_tts
   flutter_webrtc
   geolocator_windows
+  passkeys_windows
   pasteboard
   record_windows
   screen_brightness_windows
