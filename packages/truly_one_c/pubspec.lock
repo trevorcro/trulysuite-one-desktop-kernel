@@ -2146,6 +2146,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_ring_camera:
+    dependency: transitive
+    description:
+      path: "../truly_ring_camera"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_ringtones:
     dependency: transitive
     description:

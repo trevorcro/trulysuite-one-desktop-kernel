@@ -43,6 +43,9 @@ dependencies:
   # (showIncomingCall; the user asked, 2026-10-24).
   truly_notifications:
     path: ../truly_notifications
+  # The same on an iPhone, on Apple's own call screen (2026-12-27).
+  truly_ios_calls:
+    path: ../truly_ios_calls
   # Voice notes played, mime types, the transcriber's hook
   # (TrulyMedia.transcriber), pictures shown.
   truly_media:
@@ -69,6 +72,13 @@ dependencies:
   # user chose once (the user asked, 2026-11-25): no photos permission.
   truly_folder_media:
     path: ../truly_folder_media
+  # Android's own photo picker in the keyboard's place (the user,
+  # 2026-12-27, a trial): no permission; what is tapped is copied with
+  # truly_folder_access.
+  truly_photo_panel:
+    path: ../truly_photo_panel
+  truly_folder_access:
+    path: ../truly_folder_access
   # Photos and videos from the gallery, files from the system's chooser.
   image_picker: ^1.2.0
   file_selector: ^1.1.0

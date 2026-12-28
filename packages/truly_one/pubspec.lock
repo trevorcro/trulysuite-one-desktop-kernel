@@ -604,10 +604,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_soloud
-      sha256: c30fbcf0e38d59e69602fafd965ed75392ace9ecb22938d99ac96fd0545383b1
+      sha256: "14bb7cad04f7f3a099aa48c458b88fc89a8d90bc55c76945669c5335bbd62857"
       url: "https://pub.dev"
     source: hosted
-    version: "5.3.0"
+    version: "5.4.3"
   flutter_tts:
     dependency: transitive
     description:
@@ -753,18 +753,18 @@ packages:
     dependency: transitive
     description:
       name: google_sign_in_android
-      sha256: a67815e872aaaccfca83fea047c3c930d9ba0ba4aade9aaf8dfd41960a63673d
+      sha256: "312e74b3e839896ff30ed98310da4cc24dbfa19ad060b1612f7718d5afa66480"
       url: "https://pub.dev"
     source: hosted
-    version: "7.2.20"
+    version: "7.2.18"
   google_sign_in_ios:
     dependency: transitive
     description:
       name: google_sign_in_ios
-      sha256: bc03e8f8cf0e5a5cbbc1d582516e5f792c734f0a41d324d4760dcb8bef523b28
+      sha256: b8efb315c778390f1b1c4fc14d74c42784dd9ee0c1d0c26b13f30b46826319ad
       url: "https://pub.dev"
     source: hosted
-    version: "6.4.0"
+    version: "6.3.8"
   google_sign_in_platform_interface:
     dependency: transitive
     description:
@@ -857,10 +857,10 @@ packages:
     dependency: transitive
     description:
       name: image_picker_ios
-      sha256: f4e5650a81b268af3886bc789216ff6d56bdfa79934f93f1a5a8a303b8f60f77
+      sha256: a4aeafbe049ad99882059f186862de6fd5296c708c5805277f6f684165268af1
       url: "https://pub.dev"
     source: hosted
-    version: "0.8.13+15"
+    version: "0.8.13+16"
   image_picker_linux:
     dependency: transitive
     description:
@@ -1069,6 +1069,38 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.0"
+  passkeys_android:
+    dependency: transitive
+    description:
+      name: passkeys_android
+      sha256: "2b070609a4278a07e653b4404f2cc2e525718c3fc19bd2b4dc52f09083f0705b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.15.0"
+  passkeys_darwin:
+    dependency: transitive
+    description:
+      name: passkeys_darwin
+      sha256: "83e4efcd1841f2031206cc9c9c5d30d6859e3624e1892c87fd100e97f612fb86"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.8"
+  passkeys_platform_interface:
+    dependency: transitive
+    description:
+      name: passkeys_platform_interface
+      sha256: "1a4a39920a737dfacfb7d4bb8f03bb0d95e9fdb6c3ff2010cfeb7fc5d087eeb1"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.11.0"
+  passkeys_windows:
+    dependency: transitive
+    description:
+      name: passkeys_windows
+      sha256: "1b5baee872a9b3cc66fb41e43d5c5bd1d38b2ded0ab57a9fb9dd632acb047176"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.6"
   pasteboard:
     dependency: transitive
     description:
@@ -1201,10 +1233,10 @@ packages:
     dependency: transitive
     description:
       name: pro_image_editor
-      sha256: "5912cb004275e7dae5026ddd9596fb355e4f99dabcd87e137dcd95be3cab04db"
+      sha256: "7ffefae17ce71231d780f2e513473105239f54c78bf578cddc7d0eb90033fc10"
       url: "https://pub.dev"
     source: hosted
-    version: "14.29.0"
+    version: "14.30.2"
   process:
     dependency: transitive
     description:
@@ -1257,42 +1289,50 @@ packages:
     dependency: transitive
     description:
       name: record
-      sha256: "3bbb68002de8bb2fc7178b6c955254fa882e2fe4c33fa98db4b98dd662d8a1d6"
+      sha256: "7c4467dec63435c9206db183f8a4672cf8a62f5e5579e45803ceada8330756e7"
       url: "https://pub.dev"
     source: hosted
-    version: "7.2.0"
+    version: "7.1.2"
   record_android:
     dependency: transitive
     description:
       name: record_android
-      sha256: "68c8cb40628a460b2a8bdf746697bd798a71cca7b03b8dac20e752d50425900f"
+      sha256: f5080279259c4ad769590f1c165762eaa4e414178adc2e2fab137103228e07ac
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.0"
-  record_darwin:
+    version: "2.2.0"
+  record_ios:
     dependency: transitive
     description:
-      name: record_darwin
-      sha256: "6ff6477febaa928ae3a294014f1254c766aaf6bb8f288f02cbe7cda1b9e9be87"
+      name: record_ios
+      sha256: "21d189f49a598af4697dac4cc9e48389ac0a1fb3e916622b5504a58d9b96313e"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0"
+    version: "2.1.1"
   record_linux:
     dependency: transitive
     description:
       name: record_linux
-      sha256: a2c1680b908c899e8198ad46e553adbfba4d66fe41c1314705cf3afb888f8033
+      sha256: "00c847ba25684572674dacfbd4bcabee6c5d9a1fa948778ff34091c71c19250f"
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "2.1.3"
+  record_macos:
+    dependency: transitive
+    description:
+      name: record_macos
+      sha256: ced7495abf3d683e8a7dbe8fc96df8ea5722837a26f922b7cb7c5de11661bb46
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.1"
   record_platform_interface:
     dependency: transitive
     description:
       name: record_platform_interface
-      sha256: "970b2a2c4ac4dc666adca8a41fefc3c4b0c62ef1dfc3c46ba5400def7155ac1a"
+      sha256: d94b37cadb8fe203e64b0e9893271c0b71b34f2550ee7fb0c6105d650e00c1f5
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "2.1.0"
   record_use:
     dependency: transitive
     description:
@@ -1305,18 +1345,18 @@ packages:
     dependency: transitive
     description:
       name: record_web
-      sha256: "15852c45e3ac621090d919373faa5400ddffaf28403525359041132526a02b1d"
+      sha256: "7f6950be87abacb05cf77eb6ca200b60f2c2a6af5d50236b5f4baf53f92e755e"
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "2.1.3"
   record_windows:
     dependency: transitive
     description:
       name: record_windows
-      sha256: c708162ff3195e4b8898242410b66233a5081699f519226c4afe985d1eb877e0
+      sha256: "8195489a47b5e8246985d6213ff65aae1b14e32a0ca45dc5f680e8d503296e1b"
       url: "https://pub.dev"
     source: hosted
-    version: "2.4.0"
+    version: "2.3.0"
   rxdart:
     dependency: transitive
     description:
@@ -1801,6 +1841,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_ics:
+    dependency: transitive
+    description:
+      path: "../truly_ics"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_kept_files:
     dependency: transitive
     description:
@@ -1854,6 +1901,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_notifications"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_open_file:
+    dependency: transitive
+    description:
+      path: "../truly_open_file"
       relative: true
     source: path
     version: "0.1.0"
@@ -1917,6 +1971,13 @@ packages:
     dependency: transitive
     description:
       path: "../truly_qr_scan"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_ring_camera:
+    dependency: transitive
+    description:
+      path: "../truly_ring_camera"
       relative: true
     source: path
     version: "0.1.0"
@@ -2156,10 +2217,10 @@ packages:
     dependency: transitive
     description:
       name: video_player_android
-      sha256: "73af648c6fbd0ced6b4863b3ae995bf86e9f976544891d92a3e38452647b91c5"
+      sha256: dbae03b7d74b30f2265f0d0c97849b26d2763811bbe6440b93ccd2281041c03a
       url: "https://pub.dev"
     source: hosted
-    version: "2.12.4"
+    version: "2.13.0"
   video_player_avfoundation:
     dependency: transitive
     description:
@@ -2283,74 +2344,74 @@ packages:
     dependency: transitive
     description:
       name: zstandard
-      sha256: "1c79754732d0f37694a6baa40602fa0e86c8da657083dfb4e72b1e7a9b360549"
+      sha256: e12ae98504d4d15991d0a0c35c7bdd856ed9b866a6c2a44e2333f2483a31693e
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_android:
     dependency: transitive
     description:
       name: zstandard_android
-      sha256: bb9551982ea0205902051bc8d7a421046dab97721adf4271dc07250867f2eccb
+      sha256: "88cfeb2a9e536b4c2d6f0483841a4c21d4d139de662252c32e772822b56343f8"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_ios:
     dependency: transitive
     description:
       name: zstandard_ios
-      sha256: "618cbbf7c4d1b81fea2d260ebf42f235d793fec4271c8e4fe3c636513e78d349"
+      sha256: "6700f4a38864164d55b8a6aa7630ff5ba7a0425436b800901609f39ab5f80ce3"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_linux:
     dependency: transitive
     description:
       name: zstandard_linux
-      sha256: "5d919f48db8641670a9d020c7bd68de3093d777437771c995241c178016498c1"
+      sha256: f8dc140709fb70854b3a1b5e563f4ac74c645f3cae16abda76315ab4a084f825
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_macos:
     dependency: transitive
     description:
       name: zstandard_macos
-      sha256: "6182a417336c2c7132ee6f00e688e6c014a44ac0b38f4e9793a59c84b2ab64d3"
+      sha256: "574ff029ba784b7ba7100ef732c35e822d8043366ca4b13ea0164467fe69a235"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_native:
     dependency: transitive
     description:
       name: zstandard_native
-      sha256: cfb34da346aa153a7c130ccece3040acfa2220df2652dbf136ade806cee1dac5
+      sha256: "15c3651efe8a3f815de717770f77c7e85f0d2432c1916e4462342781e2ef9a9e"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_platform_interface:
     dependency: transitive
     description:
       name: zstandard_platform_interface
-      sha256: "8412d0e1255af6dbd7fa37f9cf48223f0b35b4ff5f5c75b8edf01a4e1d988f69"
+      sha256: ac2ce61da9453de56f967566fa2ef5475e877cf3366d0d894bacb6b2350fe6d4
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_web:
     dependency: transitive
     description:
       name: zstandard_web
-      sha256: "8e8dbeb81baa36daae327e069238cb4a123fa3b8af14d5bc931f34543919f08d"
+      sha256: "718b957d62fa927168b55cc6676239ada184735e9d917a0b3df1e107ee217f99"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zstandard_windows:
     dependency: transitive
     description:
       name: zstandard_windows
-      sha256: f341d35b2fb0545e5c77e54ed0c04a97d387cef1ffbecb1040bbca99a33e7dac
+      sha256: "6b404d6ab4fbe650d551b2062e55b092fbae2a4ad2f88ab1f890a6bde433ec65"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.6"
+    version: "1.5.5"
   zxing2:
     dependency: transitive
     description:

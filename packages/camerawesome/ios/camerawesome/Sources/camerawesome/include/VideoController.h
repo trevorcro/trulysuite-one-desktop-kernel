@@ -24,6 +24,10 @@ typedef void(^OnVideoWriterSetup)(void);
 @property(readonly, nonatomic) VideoRecordingQuality recordingQuality;
 @property(readonly, nonatomic) CupertinoVideoOptions *options;
 @property NSInteger orientation;
+/// TRULY PATCH: the camera being recorded, for the way a video held sideways
+/// is turned (CameraMirror.h). Set before recordVideoAtPath.
+@property(assign, nonatomic) bool front;
+@property(assign, nonatomic) bool mirrorFrontCamera;
 @property(readonly, nonatomic) AVCaptureDevice *captureDevice;
 @property(readonly, nonatomic) AVAssetWriter *videoWriter;
 @property(readonly, nonatomic) AVAssetWriterInput *videoWriterInput;

@@ -6,6 +6,7 @@
 //
 
 #import "VideoController.h"
+#import "CameraMirror.h"
 
 FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
 
@@ -152,24 +153,9 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
 }
 
 - (CGAffineTransform)getVideoOrientation {
-  CGAffineTransform transform;
-  
-  switch ([[UIDevice currentDevice] orientation]) {
-    case UIDeviceOrientationLandscapeLeft:
-      transform = CGAffineTransformMakeRotation(-M_PI_2);
-      break;
-    case UIDeviceOrientationLandscapeRight:
-      transform = CGAffineTransformMakeRotation(M_PI_2);
-      break;
-    case UIDeviceOrientationPortraitUpsideDown:
-      transform = CGAffineTransformMakeRotation(M_PI);
-      break;
-    default:
-      transform = CGAffineTransformIdentity;
-      break;
-  }
-  
-  return transform;
+  // TRULY PATCH: CameraMirror.h.
+  int turns = CameraVideoQuarterTurns((int)[[UIDevice currentDevice] orientation], _front, _mirrorFrontCamera);
+  return turns == 0 ? CGAffineTransformIdentity : CGAffineTransformMakeRotation(turns * M_PI_2);
 }
 
 /// Append audio data

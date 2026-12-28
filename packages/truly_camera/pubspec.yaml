@@ -18,6 +18,11 @@ dependencies:
   # permission).
   truly_camera_roll:
     path: ../truly_camera_roll
+  # The ring camera (the Ring style, the One-Time Reel) and what every camera
+  # screen here shares with it: Colors, the light, the drag sliders, the
+  # recent circles (2026-12-27, out of here).
+  truly_ring_camera:
+    path: ../truly_ring_camera
   # The libraries the Camera shares with the other Truly apps (the user
   # asked, 2026-10-21): media processing and saving, the photo editor and
   # its filters, the Media Editor.
@@ -78,7 +83,6 @@ dependencies:
   # Recording sound (moved to its own package, 2026-10-29).
   truly_sound_recorder:
     path: ../truly_sound_recorder
-  screen_brightness: ^2.1.11
   share_plus: 13.3.1
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.2
@@ -93,8 +97,6 @@ dependencies:
   zstandard: ^1.5.0
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   flutter_lints: ^4.0.0
 
 flutter:

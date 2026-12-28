@@ -6,8 +6,25 @@
 //
 
 #import "CameraPictureController.h"
+#import "CameraMirror.h"
 #import "ExifContainer.h"
 #import "NSData+Exif.h"
+
+// CameraMirror.h has these numbers without UIKit: the same ones, or no build.
+_Static_assert((int)CameraDevicePortrait == (int)UIDeviceOrientationPortrait
+               && (int)CameraDeviceUpsideDown == (int)UIDeviceOrientationPortraitUpsideDown
+               && (int)CameraDeviceLandscapeLeft == (int)UIDeviceOrientationLandscapeLeft
+               && (int)CameraDeviceLandscapeRight == (int)UIDeviceOrientationLandscapeRight,
+               "CameraMirror.h: UIDeviceOrientation");
+_Static_assert((int)CameraImageUp == (int)UIImageOrientationUp
+               && (int)CameraImageDown == (int)UIImageOrientationDown
+               && (int)CameraImageLeft == (int)UIImageOrientationLeft
+               && (int)CameraImageRight == (int)UIImageOrientationRight
+               && (int)CameraImageUpMirrored == (int)UIImageOrientationUpMirrored
+               && (int)CameraImageDownMirrored == (int)UIImageOrientationDownMirrored
+               && (int)CameraImageLeftMirrored == (int)UIImageOrientationLeftMirrored
+               && (int)CameraImageRightMirrored == (int)UIImageOrientationRightMirrored,
+               "CameraMirror.h: UIImageOrientation");
 
 @implementation CameraPictureController {
   CameraPictureController *selfReference;
@@ -186,20 +203,9 @@ previewPhotoSampleBuffer:(CMSampleBufferRef)previewPhotoSampleBuffer
 }
 
 - (UIImageOrientation)getJpegOrientation {
-  switch (_orientation) {
-    case UIDeviceOrientationPortrait:
-      if (self.sensorPosition == PigeonSensorPositionFront && _mirrorFrontCamera) {
-        return UIImageOrientationLeftMirrored;
-      } else {
-        return UIImageOrientationRight;
-      }
-    case UIDeviceOrientationLandscapeRight:
-      return (self.sensorPosition == PigeonSensorPositionBack) ? UIImageOrientationUp : UIImageOrientationDown;
-    case UIDeviceOrientationLandscapeLeft:
-      return (self.sensorPosition == PigeonSensorPositionBack) ? UIImageOrientationDown : UIImageOrientationUp;
-    default:
-      return UIImageOrientationLeft;
-  }
+  // TRULY PATCH: CameraMirror.h. Upstream mirrored a selfie held upright only,
+  // not one held sideways.
+  return (UIImageOrientation)CameraPhotoOrientation((int)_orientation, self.sensorPosition == PigeonSensorPositionFront, _mirrorFrontCamera);
 }
 
 @end

@@ -6,6 +6,7 @@
 //
 
 #import "SingleCameraPreview.h"
+#import "CameraMirror.h"
 
 @implementation SingleCameraPreview {
   dispatch_queue_t _dispatchQueue;
@@ -43,11 +44,6 @@
   [_captureSession addOutputWithNoConnections:_captureVideoOutput];
   
   [self initCameraPreview:sensor];
-  
-  [_captureConnection setAutomaticallyAdjustsVideoMirroring:NO];
-  if (mirrorFrontCamera && [_captureConnection isVideoMirroringSupported]) {
-    [_captureConnection setVideoMirrored:mirrorFrontCamera];
-  }
   
   _captureMode = captureMode;
   
@@ -162,10 +158,19 @@
   [_capturePhotoOutput setHighResolutionCaptureEnabled:YES];
   [_captureSession addOutput:_capturePhotoOutput];
   
-  // Mirror the preview only on portrait mode
-  [_captureConnection setAutomaticallyAdjustsVideoMirroring:NO];
-  [_captureConnection setVideoMirrored:(_cameraSensorPosition == PigeonSensorPositionFront)];
+  [self applyMirror];
   [_captureConnection setVideoOrientation:AVCaptureVideoOrientationPortrait];
+}
+
+/// TRULY PATCH: the only place here that mirrors, whichever camera is open
+/// (CameraMirror.h). Upstream mirrored in three places, two of them without
+/// asking which camera it was, and the back camera came out a mirror image.
+- (void)applyMirror {
+  if (![_captureConnection isVideoMirroringSupported]) {
+    return;
+  }
+  [_captureConnection setAutomaticallyAdjustsVideoMirroring:NO];
+  [_captureConnection setVideoMirrored:CameraMirrorsFrames(_cameraSensorPosition == PigeonSensorPositionFront, _mirrorFrontCamera)];
 }
 
 - (void)dealloc {
@@ -363,10 +368,7 @@
 
 - (void)setMirrorFrontCamera:(bool)value error:(FlutterError * _Nullable __autoreleasing * _Nonnull)error {
   _mirrorFrontCamera = value;
-  
-  if ([_captureConnection isVideoMirroringSupported]) {
-      [_captureConnection setVideoMirrored:value];
-  }
+  [self applyMirror];
 }
 
 /// Set flash mode
@@ -519,6 +521,8 @@
 /// Record video into the given path
 - (void)recordVideoAtPath:(NSString *)path completion:(nonnull void (^)(FlutterError * _Nullable))completion {
   if (!_videoController.isRecording) {
+    _videoController.front = _cameraSensorPosition == PigeonSensorPositionFront;
+    _videoController.mirrorFrontCamera = _mirrorFrontCamera;
     [_videoController recordVideoAtPath:path captureDevice:_captureDevice orientation:_deviceOrientation audioSetupCallback:^{
       [self setUpCaptureSessionForAudioError:^(NSError *error) {
         completion([FlutterError errorWithCode:@"VIDEO_ERROR" message:@"error when trying to setup audio" details:[error localizedDescription]]);

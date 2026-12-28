@@ -1,0 +1,24 @@
+name: truly_ios_calls
+description: "A Truly call ringing on a closed or locked iPhone, on Apple's own call screen: PushKit wakes the app, CallKit rings, answers and hangs up. iPhone only; elsewhere every call here does nothing."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # iPhone only (ios/, TrulyIosCallsPlugin.swift). The app's AppDelegate
+  # starts it (TrulyIosCalls.shared.start) and its Info.plist has the `voip`
+  # and `audio` background modes; an app that does neither is unaffected.
+  plugin:
+    platforms:
+      ios:
+        pluginClass: TrulyIosCallsPlugin

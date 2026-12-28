@@ -86,10 +86,14 @@
 	<string>Sharing sessions connect directly to the phones next to you over your Wi-Fi.</string>
 	<!-- A push may wake the app for a moment in the background: a message
 	     arriving, and the quiet "is your device awake" ping it answers by
-	     itself (2026-12-08). -->
+	     itself (2026-12-08). voip: a call's push starts the app, closed or
+	     locked, to ring on the iPhone's call screen; audio: the call goes on
+	     with the app out of sight (truly_ios_calls, 2026-12-27). -->
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>audio</string>
 		<string>remote-notification</string>
+		<string>voip</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Truly One by Truly Suite</string>
@@ -126,8 +130,6 @@
 					<string>flutter</string>
 					<key>UISceneDelegateClassName</key>
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-					<key>UISceneStoryboardFile</key>
-					<string>Main</string>
 				</dict>
 			</array>
 		</dict>
@@ -136,8 +138,6 @@
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

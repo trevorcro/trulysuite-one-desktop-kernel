@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- truly_photo_panel (2026-12-27): Android's embedded photo picker. NO
+     permission at all: the picker runs in Android's own process and gives
+     this app each photo tapped, and nothing else. The library's manifest
+     adds one <queries> for the picker's service. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

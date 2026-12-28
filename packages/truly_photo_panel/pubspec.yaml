@@ -1,0 +1,26 @@
+name: truly_photo_panel
+description: "Android's own photo picker inside a page, in the keyboard's place (2026-12-27, a trial): a tapped photo arrives at once, tapped again it goes. Android 14 and newer with recent system updates; elsewhere TrulyPhotoPanel.available is false and the full screen picker is used. NO permission: Android lets the app read only what was tapped."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The picker's view over the page and its session (android/,
+  # TrulyPhotoPanelPlugin.kt, trulysuite/photo_panel). Android only.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_photo_panel
+        pluginClass: TrulyPhotoPanelPlugin

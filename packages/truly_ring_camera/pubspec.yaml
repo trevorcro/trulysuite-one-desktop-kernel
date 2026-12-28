@@ -1,0 +1,44 @@
+name: truly_ring_camera
+description: "The ring camera (the user asked, 2026-12-27: Camera by Truly Suite, with no models): one round button in a ring, a tap a photo, a hold a video, zoom and light by dragging. SelfieSnapView (the One-Time Reel's), CameraRingPage (the Camera's Ring style and the whole of Camera by Truly Suite), and what every camera screen shares: Colors, the light, the drag sliders, the recent circles, the countdown."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+# NOTHING HERE MAY BRING A MODEL (ML Kit, TensorFlow Lite, ONNX, Whisper):
+# faces, photo search and the transcriber are truly_camera's and
+# truly_photos'. That is why this is a package of its own, below
+# truly_camera, which re-exports it.
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # "Camera is off" with Open Settings (TrulyAccessGate).
+  truly_permissions:
+    path: ../truly_permissions
+  # InlineVideo, the recent videos' player.
+  truly_media:
+    path: ../truly_media
+  # A video's length and last frame, and the colours on an iPhone's video.
+  truly_ffmpeg:
+    path: ../truly_ffmpeg
+  # What Camera settings say happens after a photo.
+  truly_camera_roll:
+    path: ../truly_camera_roll
+  # The patched camera (its CAMERA permission is its own; the app asks for
+  # RECORD_AUDIO).
+  camerawesome:
+    path: ../camerawesome
+  image: ^4.10.1
+  path_provider: ^2.1.6
+  screen_brightness: ^2.1.11
+  share_plus: 13.3.1
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

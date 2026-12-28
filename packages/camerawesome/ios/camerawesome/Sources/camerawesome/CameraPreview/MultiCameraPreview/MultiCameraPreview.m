@@ -6,6 +6,7 @@
 //
 
 #import "MultiCameraPreview.h"
+#import "CameraMirror.h"
 
 @implementation MultiCameraPreview
 
@@ -132,6 +133,18 @@
 
 - (void)setMirrorFrontCamera:(bool)value error:(FlutterError * _Nullable __autoreleasing * _Nonnull)error {
   _mirrorFrontCamera = value;
+  for (CameraDeviceInfo *camera in self.devices) {
+    [self applyMirror:camera.captureConnection front:camera.device.position == AVCaptureDevicePositionFront];
+  }
+}
+
+/// TRULY PATCH: the only place here that mirrors (CameraMirror.h).
+- (void)applyMirror:(AVCaptureConnection *)connection front:(BOOL)front {
+  if (![connection isVideoMirroringSupported]) {
+    return;
+  }
+  [connection setAutomaticallyAdjustsVideoMirroring:NO];
+  [connection setVideoMirrored:CameraMirrorsFrames(front, _mirrorFrontCamera)];
 }
 
 - (void)setBrightness:(NSNumber *)brightness error:(FlutterError * _Nullable __autoreleasing * _Nonnull)error {
@@ -284,8 +297,7 @@
   [self.cameraSession addConnection:captureConnection];
   
   [captureConnection setVideoOrientation:AVCaptureVideoOrientationPortrait];
-  [captureConnection setAutomaticallyAdjustsVideoMirroring:NO];
-  [captureConnection setVideoMirrored:sensor.position == PigeonSensorPositionFront];
+  [self applyMirror:captureConnection front:sensor.position == PigeonSensorPositionFront];
   
   // Creating photo output
   AVCapturePhotoOutput *capturePhotoOutput = [AVCapturePhotoOutput new];
