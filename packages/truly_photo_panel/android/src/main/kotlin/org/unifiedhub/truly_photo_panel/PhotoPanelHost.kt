@@ -1,11 +1,14 @@
 package org.unifiedhub.truly_photo_panel
 
 import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.os.ext.SdkExtensions
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
@@ -31,12 +34,14 @@ import kotlin.math.min
 internal class PhotoPanelHost(
     private val activity: Activity,
     val id: Int,
+    /** Tells Flutter the app has the focus. */
+    private val inFront: () -> Unit,
     private val tell: (String, Map<String, Any?>) -> Unit,
 ) : EmbeddedPhotoPickerView.EmbeddedPhotoPickerStateChangeListener {
     // The picker's view lays its child out at its own left and top, so it
     // must stand at 0,0 of something that moves.
-    private val frame = Frame(activity) { scrolled() }
-    private val picker = EmbeddedPhotoPickerView(activity)
+    private val frame = Frame(activity, { scrolled() }, { keepInFront() })
+    private var picker = EmbeddedPhotoPickerView(activity)
     private var session: EmbeddedPhotoPickerSession? = null
     private var visible = true
     private var closed = false
@@ -44,8 +49,24 @@ internal class PhotoPanelHost(
     /** Nearly full screen, as the app says. */
     private var big = false
 
-    /** Swiped up while small: scrolls where it is from then on. */
+    /** Swiped up while small, where it cannot scroll otherwise. */
     private var scrolling = false
+
+    /** Small, it scrolls the photos alone (newer Android). */
+    private var scrollsSmall = false
+
+    /** The albums asked for, and whether the picker open now began there. */
+    private var albums = false
+    private var openedAtAlbums = false
+
+    /** What the picker is made with again when it changes to the albums or
+     *  back: it can only be told where to begin as it opens. */
+    private var dark = false
+    private var accent = 0
+    private var max = 1
+
+    /** Ticked now, in order: ticked again in the next picker. */
+    private val ticked = LinkedHashSet<Uri>()
 
     /** A failure or an open session: only then may the view go (its opening
      *  is posted, and throws in a view taken away before it ran). */
@@ -54,12 +75,49 @@ internal class PhotoPanelHost(
     /** What a photo is called and weighs, read off the main thread, in order. */
     private val details: ExecutorService = Executors.newSingleThreadExecutor()
 
+    /**
+     * The picker is a window of its own to Android and takes the focus from
+     * the app's, tapped or as the app comes back to the screen. Flutter then
+     * calls the app inactive, never resumed, and Truly One's chat, stopped
+     * with the app away, did not start again: a call rang only once the
+     * photos were closed (the user, 2026-12-28). It is part of the page, so
+     * the app has the focus while it stands there.
+     */
+    private fun keepInFront() {
+        // After the activity has told Flutter its own.
+        frame.post { if (!closed && visible) inFront() }
+    }
+
+    private val comesBack = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityResumed(resumed: Activity) {
+            if (resumed === activity) keepInFront()
+        }
+
+        override fun onActivityCreated(created: Activity, state: Bundle?) = Unit
+        override fun onActivityStarted(started: Activity) = Unit
+        override fun onActivityPaused(paused: Activity) = Unit
+        override fun onActivityStopped(stopped: Activity) = Unit
+        override fun onActivitySaveInstanceState(saved: Activity, state: Bundle) = Unit
+        override fun onActivityDestroyed(destroyed: Activity) = Unit
+    }
+
     fun open(x: Int, y: Int, width: Int, height: Int, dark: Boolean, accent: Int, max: Int) {
         val content = activity.findViewById<ViewGroup>(android.R.id.content)
+        this.dark = dark
+        this.accent = accent
+        this.max = max
+        content.addView(frame, FrameLayout.LayoutParams(width, height))
+        activity.application.registerActivityLifecycleCallbacks(comesBack)
+        place(x, y, width, height, true)
+        show()
+    }
+
+    /** [picker] into the frame, opened at the photos or the albums. */
+    private fun show() {
+        openedAtAlbums = albums
+        settled = false
         picker.addEmbeddedPhotoPickerStateChangeListener(this)
         frame.addView(picker, FrameLayout.LayoutParams(MATCH, MATCH))
-        content.addView(frame, FrameLayout.LayoutParams(width, height))
-        place(x, y, width, height, true)
         // After the first layout: the session is opened at the view's size.
         frame.post {
             if (closed) {
@@ -67,19 +125,63 @@ internal class PhotoPanelHost(
                 return@post
             }
             try {
-                val info = EmbeddedPhotoPickerFeatureInfo.Builder()
+                val builder = EmbeddedPhotoPickerFeatureInfo.Builder()
                     .setMimeTypes(listOf("image/*", "video/*"))
                     .setMaxSelectionLimit(min(max, MediaStore.getPickImagesMaxLimit()))
                     .setOrderedSelection(true)
                     .setAccentColor(Color.pack(accent))
                     .setThemeNightMode(if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
-                    .build()
+                if (ticked.isNotEmpty()) builder.setPreSelectedUris(ticked.toList())
+                scrollsSmall = builder.ask(23, "setCollapsedModeScrollingEnabled", true)
+                if (openedAtAlbums) {
+                    builder.ask(23, "setLaunchTab", TAB_ALBUMS)
+                    builder.ask(21, "setPickerLaunchedInExpandedState", true)
+                }
                 picker.setProvider(EmbeddedPhotoPickerProviderFactory.create(activity))
-                picker.setEmbeddedPhotoPickerFeatureInfo(info)
+                picker.setEmbeddedPhotoPickerFeatureInfo(builder.build())
             } catch (e: Exception) {
                 onSessionError(e)
             }
         }
+    }
+
+    /**
+     * A setting newer than the SDK this is compiled with (37.0 has none of
+     * them), by its name; false where the phone's own picker is older than
+     * [extension] or refuses it: the picker then opens without it.
+     */
+    private fun EmbeddedPhotoPickerFeatureInfo.Builder.ask(extension: Int, name: String, value: Any): Boolean {
+        if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) < extension) return false
+        return try {
+            val type = if (value is Boolean) Boolean::class.javaPrimitiveType else Int::class.javaPrimitiveType
+            javaClass.getMethod(name, type).invoke(this, value)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "no $name here", e)
+            false
+        }
+    }
+
+    /** The albums (Google Photos' Collections) where the panel stands, or
+     *  the photos again; what is ticked stays ticked. */
+    fun setAlbums(value: Boolean) {
+        if (closed || albums == value) return
+        albums = value
+        scrolling = false
+        if (settled) change()
+        // Else once it has opened.
+    }
+
+    /** The other picker in this one's place, if it began elsewhere. */
+    private fun change() {
+        if (closed || albums == openedAtAlbums) return
+        val old = picker
+        old.removeEmbeddedPhotoPickerStateChangeListener(this)
+        session = null
+        // Out of the window: its session ends.
+        frame.removeView(old)
+        picker = EmbeddedPhotoPickerView(activity)
+        show()
     }
 
     fun place(x: Int, y: Int, width: Int, height: Int, show: Boolean) {
@@ -115,23 +217,27 @@ internal class PhotoPanelHost(
     /**
      * Told it is small, the picker shows the photos alone, no search or
      * tabs (the user, 2026-12-28: "Make the small photo picker look like
-     * this one"), but does not scroll: it hands swipes back to the app. The
-     * first one up tells it that it is big, its place unchanged, so it
-     * scrolls; it must never go full screen by itself (the user, the same
-     * day).
+     * this one") and scrolls them there (SDK extension 23, the user, the same
+     * day: "make the 2 rows of thumbnails scrollable without expanding to
+     * search photos and collections screen"). An older one does not scroll
+     * so: it hands swipes back to the app, and the first one up tells it that
+     * it is big, its place unchanged. It must never go full screen by itself
+     * (the user). The albums show only in a picker told it is big.
      */
     private fun tellPicker() {
-        session?.notifyPhotoPickerExpanded(big || scrolling)
+        session?.notifyPhotoPickerExpanded(big || scrolling || albums)
     }
 
     private fun scrolled() {
-        if (big || scrolling || closed) return
+        if (big || scrolling || scrollsSmall || albums || closed) return
         scrolling = true
         tellPicker()
     }
 
     fun deselect(uri: String) {
-        session?.requestRevokeUriPermission(listOf(Uri.parse(uri)))
+        val gone = Uri.parse(uri)
+        ticked.remove(gone)
+        session?.requestRevokeUriPermission(listOf(gone))
     }
 
     fun close() {
@@ -145,6 +251,7 @@ internal class PhotoPanelHost(
 
     /** Taking the view out of the window closes its session. */
     private fun remove() {
+        activity.application.unregisterActivityLifecycleCallbacks(comesBack)
         (frame.parent as? ViewGroup)?.removeView(frame)
     }
 
@@ -158,6 +265,8 @@ internal class PhotoPanelHost(
         if (!visible) newSession.notifyVisibilityChanged(false)
         tellPicker()
         tell("opened", emptyMap())
+        // Asked for while this one was opening. Not from inside its own call.
+        if (albums != openedAtAlbums) frame.post { if (settled) change() }
     }
 
     override fun onSessionError(throwable: Throwable) {
@@ -174,7 +283,8 @@ internal class PhotoPanelHost(
     override fun onUriPermissionGranted(uris: List<Uri>) {
         if (closed) return
         val resolver = activity.applicationContext.contentResolver
-        for (uri in uris) details.execute {
+        // One ticked before the picker changed may be told again.
+        for (uri in uris.filter { ticked.add(it) }) details.execute {
             var name = ""
             var size = 0L
             var mime: String? = null
@@ -197,6 +307,7 @@ internal class PhotoPanelHost(
 
     override fun onUriPermissionRevoked(uris: List<Uri>) {
         if (closed) return
+        ticked.removeAll(uris.toSet())
         // Through the same queue, so never before its own "granted".
         for (uri in uris) details.execute { tellOnMain("revoked", mapOf("uri" to uri.toString())) }
     }
@@ -211,9 +322,18 @@ internal class PhotoPanelHost(
 
     /** Gets the swipes the small picker hands back, and keeps every touch
      *  from the page under it. */
-    private class Frame(context: Context, private val onSwipedUp: () -> Unit) : FrameLayout(context) {
+    private class Frame(
+        context: Context,
+        private val onSwipedUp: () -> Unit,
+        private val onFocusLost: () -> Unit,
+    ) : FrameLayout(context) {
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var from = Float.NaN
+
+        override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+            super.onWindowFocusChanged(hasWindowFocus)
+            if (!hasWindowFocus) onFocusLost()
+        }
 
         @android.annotation.SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -236,5 +356,8 @@ internal class PhotoPanelHost(
         const val TAG = "TrulyPhotoPanel"
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val AWAY = 20000f
+
+        /** EmbeddedPhotoPickerFeatureInfo.TAB_ALBUMS. */
+        const val TAB_ALBUMS = 0
     }
 }

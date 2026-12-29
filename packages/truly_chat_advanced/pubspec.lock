@@ -1603,10 +1603,24 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_audio_output:
+    dependency: "direct main"
+    description:
+      path: "../truly_audio_output"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_battery:
     dependency: transitive
     description:
       path: "../truly_battery"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_call_outputs:
+    dependency: "direct main"
+    description:
+      path: "../truly_call_outputs"
       relative: true
     source: path
     version: "0.1.0"

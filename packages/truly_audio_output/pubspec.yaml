@@ -1,0 +1,33 @@
+name: truly_audio_output
+description: "Where the sound plays: the phone's or computer's own picker of speakers, headphones, Bluetooth, cars and AirPlay. One button for every app that plays sound (the Music Player first)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # NotificationBar for the word after the settings open.
+  truly_ui:
+    path: ../truly_ui
+  # Windows' and the Mac's sound settings (ms-settings:, x-apple.
+  # systempreferences:).
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # Android (android/, TrulyAudioOutputPlugin.kt): the system's output
+  # switcher. iPhone (ios/, TrulyAudioOutputPlugin.swift): AirPlay's route
+  # picker. Computers open their sound settings from Dart.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_audio_output
+        pluginClass: TrulyAudioOutputPlugin
+      ios:
+        pluginClass: TrulyAudioOutputPlugin

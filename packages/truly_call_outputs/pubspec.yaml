@@ -1,0 +1,29 @@
+name: truly_call_outputs
+description: "A Truly call heard on several outputs at once (speaker and Bluetooth...), Android only."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # The other people's sound is taken from its tracks (Android's side). The
+  # same version as truly_chat_advanced.
+  flutter_webrtc: 1.6.2+hotfix.3
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_call_outputs
+        pluginClass: TrulyCallOutputsPlugin

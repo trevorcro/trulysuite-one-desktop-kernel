@@ -107,6 +107,12 @@ dependencies:
   # in truly_map (DeviceLocation, moved there 2026-11-02).
   truly_map:
     path: ../truly_map
+  # A call heard on several outputs at once, Android (2026-12-28).
+  truly_call_outputs:
+    path: ../truly_call_outputs
+  # Which microphone and output a call is really using (2026-12-28).
+  truly_audio_output:
+    path: ../truly_audio_output
   # Truly calls (the user decided, 2026-10-23: part of Advanced), WebRTC as
   # All In One's; camera and microphone only, never phone permissions.
   flutter_webrtc: 1.6.2+hotfix.3

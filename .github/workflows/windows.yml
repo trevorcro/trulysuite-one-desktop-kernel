@@ -19,6 +19,8 @@
 # Box installed on the runner):
 #   TrulySuite-<name>-Windows.exe  the portable exe
 #   TrulySuite-<name>-Windows.zip  the same build unpacked
+#   TrulySuite-<name>-Windows.msi  an installer (input msi; 2026-12-29),
+#     installed, upgraded and uninstalled here before it is published
 # and sent as they are to trulysuite.com's /api/builds (publish_build.py),
 # published: https://trulysuite.com/downloads/<file> serves them at once.
 # A sealed copy (seal.sh) stays a day as the run's artifact, the fallback.
@@ -48,6 +50,11 @@ on:
         required: false
         type: string
         default: ''
+      msi:
+        description: Make the .msi installer too
+        required: false
+        type: string
+        default: 'false'
       publish:
         description: Publish on trulysuite.com (false sends the files private)
         required: false
@@ -152,6 +159,31 @@ jobs:
           $out = Join-Path $env:GITHUB_WORKSPACE 'out'
           $made = New-WindowsAppPackages "$app\build\windows\x64\runner\Release" $binary $env:NAME $title $out
           Get-ChildItem $out | Format-Table Name, Length
+
+      # The installer (windows_package.ps1's New-WindowsAppMsi). WiX stays at
+      # 5.0.2: later ones ask for a fee or a licence accepted. A failure is an
+      # error annotation; the exe and the zip are published all the same.
+      - name: Msi
+        if: inputs.msi == 'true'
+        continue-on-error: true
+        shell: pwsh
+        env:
+          FOLDER: ${{ inputs.folder }}
+          NAME: ${{ inputs.name }}
+          FOLDER_TITLE: ${{ inputs.folder_title }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet tool install --global wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX did not install' }
+          . (Join-Path $env:GITHUB_WORKSPACE '.github\scripts\windows_package.ps1')
+          $app = "C:\b\$env:FOLDER"
+          $binary = (Select-String -Path (Join-Path $app 'windows\CMakeLists.txt') -Pattern 'set\(BINARY_NAME "([^"]+)"\)').Matches |
+            Select-Object -First 1 | ForEach-Object { $_.Groups[1].Value }
+          if (-not $env:FOLDER_TITLE) { throw 'No folder_title: the name it is installed under' }
+          $msi = New-WindowsAppMsi "$app\build\windows\x64\runner\Release" $binary $env:NAME $env:FOLDER_TITLE ([int]$env:BUILD_NUMBER) `
+            "$app\windows\runner\resources\app_icon.ico" (Join-Path $env:GITHUB_WORKSPACE 'out')
+          Get-Item $msi | Format-Table Name, Length
 
       # The fallback, kept a day: a sealed copy (tools\apple\seal.sh), as a
       # public repo's artifacts can be downloaded by anyone signed in to

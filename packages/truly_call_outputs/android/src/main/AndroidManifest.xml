@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No permission: the call's own sound, played on another output. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

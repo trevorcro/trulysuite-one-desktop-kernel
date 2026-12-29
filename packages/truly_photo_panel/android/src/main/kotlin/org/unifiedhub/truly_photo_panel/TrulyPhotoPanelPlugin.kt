@@ -6,6 +6,7 @@ import android.os.ext.SdkExtensions
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import io.flutter.embedding.engine.systemchannels.LifecycleChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
@@ -16,9 +17,11 @@ import io.flutter.plugin.common.MethodChannel
  * its window, so a Flutter platform view would gain nothing).
  *
  *   available                                 can this phone show it
+ *   hasAlbums                                 and open it at the albums
  *   open {id, x, y, width, height, dark, accent, max}
  *   place {id, x, y, width, height, visible}  physical pixels
  *   expanded {id, value}                      nearly full screen, or small
+ *   albums {id, value}                        the albums, or the photos
  *   deselect {id, uri}                        a photo let go by the app
  *   close {id}
  *
@@ -28,17 +31,21 @@ import io.flutter.plugin.common.MethodChannel
 class TrulyPhotoPanelPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
     private var activity: Activity? = null
+    private var lifecycle: LifecycleChannel? = null
 
     /** The one picker open; Any so that older phones never load its class. */
     private var host: Any? = null
 
+    @Suppress("DEPRECATION")
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        lifecycle = binding.flutterEngine.lifecycleChannel
         channel = MethodChannel(binding.binaryMessenger, "trulysuite/photo_panel")
         channel.setMethodCallHandler(this)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)
+        lifecycle = null
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
@@ -55,6 +62,11 @@ class TrulyPhotoPanelPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
         activity = null
     }
 
+    /** Whether the picker can be opened at its albums (setLaunchTab). */
+    private val hasAlbums: Boolean by lazy {
+        available && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 23
+    }
+
     private val available: Boolean by lazy {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
             SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 15
@@ -63,6 +75,10 @@ class TrulyPhotoPanelPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") {
             result.success(available)
+            return
+        }
+        if (call.method == "hasAlbums") {
+            result.success(hasAlbums)
             return
         }
         val activity = activity
@@ -74,7 +90,7 @@ class TrulyPhotoPanelPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
             val id = call.argument<Int>("id") ?: throw IllegalArgumentException("no id")
             if (call.method == "open") {
                 (host as? PhotoPanelHost)?.close()
-                val made = PhotoPanelHost(activity, id) { method, arguments ->
+                val made = PhotoPanelHost(activity, id, { lifecycle?.aWindowIsFocused() }) { method, arguments ->
                     channel.invokeMethod(method, arguments + ("id" to id))
                 }
                 host = made
@@ -95,6 +111,7 @@ class TrulyPhotoPanelPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
                     call.argument<Boolean>("visible") ?: true,
                 )
                 "expanded" -> open?.setExpanded(call.argument<Boolean>("value") ?: false)
+                "albums" -> open?.setAlbums(call.argument<Boolean>("value") ?: false)
                 "deselect" -> open?.deselect(call.argument<String>("uri") ?: throw IllegalArgumentException("no uri"))
                 "close" -> if (open != null) {
                     open.close()

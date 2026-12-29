@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No permission: the output switcher is the system's own screen. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
