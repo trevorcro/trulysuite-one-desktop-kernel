@@ -73,6 +73,7 @@ class CameraAwesomeX : CameraInterface, FlutterPlugin, ActivityAware {
     private var exifPreferences = ExifPreferences(false)
     private var cancellationTokenSource = CancellationTokenSource()
     private var lastRecordedVideos: List<BehaviorSubject<Boolean>>? = null
+    private val shutterSound = ShutterSound()
     private var lastRecordedVideoSubscriptions: MutableList<Disposable>? = null
     private var colorMatrix: List<Double>? = null
 
@@ -855,6 +856,9 @@ class CameraAwesomeX : CameraInterface, FlutterPlugin, ActivityAware {
         // held still, for the Camera's panoramas.
         MethodChannel(binding.binaryMessenger, "camerawesome/exposure_lock")
             .setMethodCallHandler { call, result -> exposureLock(call, result) }
+        // TRULY PATCH (2026-12-31, PATCHED.md): a photo's own sound.
+        MethodChannel(binding.binaryMessenger, "camerawesome/shutter_sound")
+            .setMethodCallHandler(shutterSound)
     }
 
     /**
@@ -969,6 +973,7 @@ class CameraAwesomeX : CameraInterface, FlutterPlugin, ActivityAware {
     }
 
     override fun onDetachedFromEngine(binding: FlutterPluginBinding) {
+        shutterSound.release()
         this.binding = null
     }
 

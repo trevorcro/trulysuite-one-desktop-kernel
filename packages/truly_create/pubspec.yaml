@@ -57,6 +57,8 @@ dependencies:
   # Appear online first (DESIGN DECISION #2).
   truly_account:
     path: ../truly_account
+  truly_sign_in:
+    path: ../truly_sign_in
   truly_friends:
     path: ../truly_friends
 

@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   truly_account:
     path: ../truly_account
+  truly_sign_in:
+    path: ../truly_sign_in
   truly_chat_simple:
     path: ../truly_chat_simple
   truly_profile:

@@ -10,8 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  truly_ui:
-    path: ../truly_ui
   # The other people's sound is taken from its tracks (Android's side). The
   # same version as truly_chat_advanced.
   flutter_webrtc: 1.6.2+hotfix.3

@@ -7,10 +7,30 @@
 
 #import "VideoController.h"
 #import "CameraMirror.h"
+#import "RecordingClock.h"
+#import <CoreImage/CoreImage.h>
 
 FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
 
-@implementation VideoController
+@implementation VideoController {
+  // TRULY PATCH (2026-12-31): the cameras switched while recording.
+  RecordingClock _clock;
+  /// The first frame's size: every frame of the video has it.
+  size_t _frameWidth;
+  size_t _frameHeight;
+  /// How the phone was held when the recording began (UIDeviceOrientation),
+  /// and the way the video is turned for it.
+  int _heldAtStart;
+  int _turnsAtStart;
+  /// The camera open now needs its frames the other way up.
+  BOOL _upsideDown;
+  CVPixelBufferPoolRef _pool;
+  CIContext *_drawing;
+}
+
+- (void)dealloc {
+  CVPixelBufferPoolRelease(_pool);
+}
 
 - (instancetype)init {
   self = [super init];
@@ -27,6 +47,15 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
 - (void)recordVideoAtPath:(NSString *)path captureDevice:(AVCaptureDevice *)device orientation:(NSInteger)orientation audioSetupCallback:(OnAudioSetup)audioSetupCallback videoWriterCallback:(OnVideoWriterSetup)videoWriterCallback options:(CupertinoVideoOptions *)options quality:(VideoRecordingQuality)quality completion:(nonnull void (^)(FlutterError * _Nullable))completion {
   _options = options;
   _recordingQuality = quality;
+  _isPaused = NO;
+  RecordingClockStart(&_clock);
+  _frameWidth = 0;
+  _frameHeight = 0;
+  _upsideDown = NO;
+  CVPixelBufferPoolRelease(_pool);
+  _pool = NULL;
+  _heldAtStart = (int)[[UIDevice currentDevice] orientation];
+  _turnsAtStart = CameraVideoQuarterTurns(_heldAtStart, _front, _mirrorFrontCamera);
   
   // Create audio & video writer
   if (![self setupWriterForPath:path audioSetupCallback:audioSetupCallback options:options completion:completion]) {
@@ -37,10 +66,6 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
   videoWriterCallback();
   
   _isRecording = YES;
-  _videoTimeOffset = CMTimeMake(0, 1);
-  _audioTimeOffset = CMTimeMake(0, 1);
-  _videoIsDisconnected = NO;
-  _audioIsDisconnected = NO;
   _orientation = orientation;
   _captureDevice = device;
   
@@ -67,6 +92,9 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
           completion(@(NO), [FlutterError errorWithCode:@"VIDEO_ERROR" message:@"impossible to completely write video" details:@""]);
         }
       }];
+    } else {
+      // TRULY PATCH: stopped before its first frame; upstream never answered.
+      completion(@(NO), [FlutterError errorWithCode:@"VIDEO_ERROR" message:@"nothing was recorded" details:@""]);
     }
   } else {
     completion(@(NO), [FlutterError errorWithCode:@"VIDEO_ERROR" message:@"video is not recording" details:@""]);
@@ -78,7 +106,69 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
 }
 
 - (void)resumeVideoRecording {
+  RecordingClockJoin(&_clock);
   _isPaused = NO;
+}
+
+/// TRULY PATCH: another camera from the next frame on, into the same video.
+/// Called with the capture session stopped.
+- (void)switchedToDevice:(AVCaptureDevice *)device front:(bool)front {
+  if (!_isRecording) {
+    return;
+  }
+  _captureDevice = device;
+  _front = front;
+  RecordingClockJoin(&_clock);
+  // The video was turned once, for the first camera (CameraMirror.h): one
+  // that leans the other way is half a turn off.
+  _upsideDown = CameraVideoQuarterTurns(_heldAtStart, _front, _mirrorFrontCamera) != _turnsAtStart;
+  if (_options && _options.fps != nil && [_options.fps intValue] > 0) {
+    [self adjustCameraFPS:_options.fps];
+  }
+}
+
+/// [frame] as the video takes it: itself, or, after a switch to a camera of
+/// another size or leaning the other way, drawn at the first one's size.
+- (nullable CVPixelBufferRef)fitted:(CVPixelBufferRef)frame CF_RETURNS_RETAINED {
+  size_t width = CVPixelBufferGetWidth(frame);
+  size_t height = CVPixelBufferGetHeight(frame);
+  if (_frameWidth == 0) {
+    _frameWidth = width;
+    _frameHeight = height;
+  }
+  if (width == _frameWidth && height == _frameHeight && !_upsideDown) {
+    return CVPixelBufferRetain(frame);
+  }
+  if (_pool == NULL) {
+    NSDictionary *attributes = @{
+      (NSString *)kCVPixelBufferPixelFormatTypeKey: @(videoFormat),
+      (NSString *)kCVPixelBufferWidthKey: @(_frameWidth),
+      (NSString *)kCVPixelBufferHeightKey: @(_frameHeight),
+      (NSString *)kCVPixelBufferIOSurfacePropertiesKey: @{},
+    };
+    CVPixelBufferPoolCreate(kCFAllocatorDefault, NULL, (__bridge CFDictionaryRef)attributes, &_pool);
+  }
+  if (_drawing == nil) {
+    // The colours as they are: nothing converted.
+    _drawing = [CIContext contextWithOptions:@{kCIContextWorkingColorSpace: [NSNull null]}];
+  }
+  CVPixelBufferRef drawn = NULL;
+  if (_pool == NULL || CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, _pool, &drawn) != kCVReturnSuccess) {
+    return NULL;
+  }
+  // Filling the frame, from its middle; half a turn is both ways negative.
+  CGFloat scale = MAX((CGFloat)_frameWidth / width, (CGFloat)_frameHeight / height);
+  CGFloat way = _upsideDown ? -scale : scale;
+  CGAffineTransform place = CGAffineTransformMakeTranslation(-(CGFloat)width / 2, -(CGFloat)height / 2);
+  place = CGAffineTransformConcat(place, CGAffineTransformMakeScale(way, way));
+  place = CGAffineTransformConcat(place, CGAffineTransformMakeTranslation((CGFloat)_frameWidth / 2, (CGFloat)_frameHeight / 2));
+  CIImage *picture = [CIImage imageWithCVPixelBuffer:frame options:@{kCIImageColorSpace: [NSNull null]}];
+  [_drawing render:[picture imageByApplyingTransform:place]
+   toCVPixelBuffer:drawn
+            bounds:CGRectMake(0, 0, _frameWidth, _frameHeight)
+        colorSpace:nil];
+  CVBufferPropagateAttachments(frame, drawn);
+  return drawn;
 }
 
 # pragma mark - Audio & Video writers
@@ -183,7 +273,7 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
     pInfo[i].decodeTimeStamp = CMTimeSubtract(pInfo[i].decodeTimeStamp, offset);
     pInfo[i].presentationTimeStamp = CMTimeSubtract(pInfo[i].presentationTimeStamp, offset);
   }
-  CMSampleBufferRef sout;
+  CMSampleBufferRef sout = NULL;
   CMSampleBufferCreateCopyWithNewTiming(nil, sample, count, pInfo, &sout);
   free(pInfo);
   return sout;
@@ -219,63 +309,49 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
     return;
   }
   
-  CFRetain(sampleBuffer);
-  CMTime currentSampleTime = CMSampleBufferGetPresentationTimeStamp(sampleBuffer);
-  
-  if (_videoWriter.status != AVAssetWriterStatusWriting) {
+  // TRULY PATCH: when it goes into the video is RecordingClock.h's to say.
+  int64_t at = [self nanoseconds:CMSampleBufferGetPresentationTimeStamp(sampleBuffer)];
+  int64_t into = 0;
+  BOOL isVideo = output == captureVideoOutput;
+  if (isVideo) {
+    if (!RecordingClockVideo(&_clock, at, &into)) {
+      return;
+    }
+  } else if (!RecordingClockAudio(&_clock, at, [self nanoseconds:CMSampleBufferGetDuration(sampleBuffer)], &into)) {
+    return;
+  }
+
+  if (_videoWriter.status == AVAssetWriterStatusUnknown) {
     [_videoWriter startWriting];
-    [_videoWriter startSessionAtSourceTime:currentSampleTime];
+    [_videoWriter startSessionAtSourceTime:CMTimeMake(into, NSEC_PER_SEC)];
   }
-  
-  if (output == captureVideoOutput) {
-    if (_videoIsDisconnected) {
-      _videoIsDisconnected = NO;
-      
-      if (_videoTimeOffset.value == 0) {
-        _videoTimeOffset = CMTimeSubtract(currentSampleTime, _lastVideoSampleTime);
-      } else {
-        CMTime offset = CMTimeSubtract(currentSampleTime, _lastVideoSampleTime);
-        _videoTimeOffset = CMTimeAdd(_videoTimeOffset, offset);
-      }
-      
+  if (_videoWriter.status != AVAssetWriterStatusWriting) {
+    return;
+  }
+
+  if (isVideo) {
+    CVPixelBufferRef frame = CMSampleBufferGetImageBuffer(sampleBuffer);
+    if (frame == NULL || !_videoWriterInput.readyForMoreMediaData) {
       return;
     }
-    
-    _lastVideoSampleTime = currentSampleTime;
-    
-    CVPixelBufferRef nextBuffer = CMSampleBufferGetImageBuffer(sampleBuffer);
-    CMTime nextSampleTime = CMTimeSubtract(_lastVideoSampleTime, _videoTimeOffset);
-    [_videoAdaptor appendPixelBuffer:nextBuffer withPresentationTime:nextSampleTime];
-  } else {
-    CMTime dur = CMSampleBufferGetDuration(sampleBuffer);
-    
-    if (dur.value > 0) {
-      currentSampleTime = CMTimeAdd(currentSampleTime, dur);
+    CVPixelBufferRef fitted = [self fitted:frame];
+    if (fitted != NULL) {
+      [_videoAdaptor appendPixelBuffer:fitted withPresentationTime:CMTimeMake(into, NSEC_PER_SEC)];
+      CVPixelBufferRelease(fitted);
     }
-    if (_audioIsDisconnected) {
-      _audioIsDisconnected = NO;
-      
-      if (_audioTimeOffset.value == 0) {
-        _audioTimeOffset = CMTimeSubtract(currentSampleTime, _lastAudioSampleTime);
-      } else {
-        CMTime offset = CMTimeSubtract(currentSampleTime, _lastAudioSampleTime);
-        _audioTimeOffset = CMTimeAdd(_audioTimeOffset, offset);
-      }
-      
-      return;
-    }
-    
-    _lastAudioSampleTime = currentSampleTime;
-    
-    if (_audioTimeOffset.value != 0) {
-      CFRelease(sampleBuffer);
-      sampleBuffer = [self adjustTime:sampleBuffer by:_audioTimeOffset];
-    }
-    
+  } else if (_clock.offset == 0) {
     [self newAudioSample:sampleBuffer];
+  } else {
+    CMSampleBufferRef moved = [self adjustTime:sampleBuffer by:CMTimeMake(_clock.offset, NSEC_PER_SEC)];
+    if (moved != NULL) {
+      [self newAudioSample:moved];
+      CFRelease(moved);
+    }
   }
-  
-  CFRelease(sampleBuffer);
+}
+
+- (int64_t)nanoseconds:(CMTime)time {
+  return CMTIME_IS_NUMERIC(time) ? CMTimeConvertScale(time, NSEC_PER_SEC, kCMTimeRoundingMethod_RoundHalfAwayFromZero).value : 0;
 }
 
 # pragma mark - Settings converters
@@ -393,14 +469,6 @@ FourCharCode const videoFormat = kCVPixelFormatType_32BGRA;
 
 - (void)setPreviewSize:(CGSize)previewSize {
   _previewSize = previewSize;
-}
-
-- (void)setVideoIsDisconnected:(bool)videoIsDisconnected {
-  _videoIsDisconnected = videoIsDisconnected;
-}
-
-- (void)setAudioIsDisconnected:(bool)audioIsDisconnected {
-  _audioIsDisconnected = audioIsDisconnected;
 }
 
 @end

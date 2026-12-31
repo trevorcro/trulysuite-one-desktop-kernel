@@ -14,6 +14,8 @@ dependencies:
     path: ../truly_api_client
   truly_account:
     path: ../truly_account
+  truly_sign_in:
+    path: ../truly_sign_in
   # A friendship made in a session goes to the server through it.
   truly_chat_simple:
     path: ../truly_chat_simple
@@ -30,6 +32,10 @@ dependencies:
     path: ../truly_contacts_write
   truly_ui:
     path: ../truly_ui
+  # Whether the contacts may be read, and the way to its settings; asks for
+  # nothing by itself.
+  truly_permissions:
+    path: ../truly_permissions
   # Every frame of a session locked end to end (the user asked, 2026-11-14).
   truly_e2e:
     path: ../truly_e2e

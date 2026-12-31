@@ -10,6 +10,8 @@
 
 @implementation SingleCameraPreview {
   dispatch_queue_t _dispatchQueue;
+  /// TRULY PATCH: the size the running recording began in.
+  NSString *_recordingPreset;
 }
 
 - (instancetype)initWithCameraSensor:(PigeonSensorPosition)sensor
@@ -37,6 +39,9 @@
   
   // Creating capture session
   _captureSession = [[AVCaptureSession alloc] init];
+  // TRULY PATCH: its own way of setting up the sound stops other apps'
+  // music (mixWithOtherSound does it instead).
+  _captureSession.automaticallyConfiguresApplicationAudioSession = NO;
   _captureVideoOutput = [AVCaptureVideoDataOutput new];
   _captureVideoOutput.videoSettings = @{(NSString*)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA)};
   [_captureVideoOutput setAlwaysDiscardsLateVideoFrames:YES];
@@ -310,8 +315,7 @@
       }
     }
   }
-  [_videoController setAudioIsDisconnected:YES];
-  
+
   [_captureSession removeOutput:_capturePhotoOutput];
   [_captureSession removeConnection:_captureConnection];
   
@@ -320,10 +324,19 @@
   
   // Init the camera preview with the selected sensor
   [self initCameraPreview:sensor.position];
-  
-  [self setBestPreviewQuality];
-  
+
+  // TRULY PATCH: while recording, the size the video began in where this
+  // camera has it (VideoController draws the others at that size).
+  if (_videoController.isRecording && _recordingPreset != nil && [_captureSession canSetSessionPreset:_recordingPreset]) {
+    [_captureSession setSessionPreset:_recordingPreset];
+    _currentPreset = _recordingPreset;
+    _currentPreviewSize = [CameraQualities getSizeForPreset:_currentPreset];
+  } else {
+    [self setBestPreviewQuality];
+  }
+
   [_captureSession commitConfiguration];
+  [_videoController switchedToDevice:_captureDevice front:_cameraSensorPosition == PigeonSensorPositionFront];
   if (sessionIsRunning) {
     dispatch_async(_dispatchQueue, ^{
       [self->_captureSession startRunning];
@@ -511,7 +524,15 @@
   AVCapturePhotoSettings *settings = [AVCapturePhotoSettings photoSettings];
   [settings setFlashMode:_flashMode];
   [settings setHighResolutionPhotoEnabled:YES];
-  
+  // TRULY PATCH (2026-12-31): no shutter sound, which was loud and stopped
+  // the music for a moment. Some iPhones (those sold in Japan, for one) must
+  // make it: they say it cannot be turned off, and asking anyway would crash.
+  if (@available(iOS 18.0, *)) {
+    if (_capturePhotoOutput.isShutterSoundSuppressionSupported) {
+      settings.shutterSoundSuppressionEnabled = YES;
+    }
+  }
+
   [_capturePhotoOutput capturePhotoWithSettings:settings
                                        delegate:cameraPicture];
   
@@ -521,6 +542,11 @@
 /// Record video into the given path
 - (void)recordVideoAtPath:(NSString *)path completion:(nonnull void (^)(FlutterError * _Nullable))completion {
   if (!_videoController.isRecording) {
+    _recordingPreset = _currentPreset;
+    // Again each time: a video played since has set the sound its own way.
+    if (_videoController.isAudioEnabled) {
+      [self mixWithOtherSound];
+    }
     _videoController.front = _cameraSensorPosition == PigeonSensorPositionFront;
     _videoController.mirrorFrontCamera = _mirrorFrontCamera;
     [_videoController recordVideoAtPath:path captureDevice:_captureDevice orientation:_deviceOrientation audioSetupCallback:^{
@@ -553,7 +579,23 @@
 /// Stop recording video
 - (void)stopRecordingVideo:(nonnull void (^)(NSNumber * _Nullable, FlutterError * _Nullable))completion {
   if (_videoController.isRecording) {
-    [_videoController stopRecordingVideo:completion];
+    // TRULY PATCH (2026-12-31): the app is being left (Home): a moment more
+    // to finish the file. iOS breaks off a video still open in the background.
+    UIApplication *app = [UIApplication sharedApplication];
+    __block UIBackgroundTaskIdentifier more = UIBackgroundTaskInvalid;
+    void (^enough)(void) = ^{
+      dispatch_async(dispatch_get_main_queue(), ^{
+        if (more != UIBackgroundTaskInvalid) {
+          [app endBackgroundTask:more];
+          more = UIBackgroundTaskInvalid;
+        }
+      });
+    };
+    more = [app beginBackgroundTaskWithName:@"finish video" expirationHandler:enough];
+    [_videoController stopRecordingVideo:^(NSNumber *done, FlutterError *error) {
+      completion(done, error);
+      enough();
+    }];
   } else {
     completion(@(NO), [FlutterError errorWithCode:@"VIDEO_ERROR" message:@"video is not recording" details:@""]);
   }
@@ -569,7 +611,6 @@
   [_captureSession beginConfiguration];
   [_videoController setIsAudioEnabled:isAudioEnabled];
   [_videoController setIsAudioSetup:NO];
-  [_videoController setAudioIsDisconnected:YES];
   
   // Only remove audio channel input but keep video
   for (AVCaptureInput *input in [_captureSession inputs]) {
@@ -593,8 +634,41 @@
 }
 
 # pragma mark - Audio
+/// TRULY PATCH (2026-12-31): the microphone open while music goes on, in
+/// this app or another ("must be able to play music and record audio at the
+/// same time"). In a call the sound is the call's, and is left alone.
+- (void)mixWithOtherSound {
+  AVAudioSession *sound = [AVAudioSession sharedInstance];
+  if ([sound.mode isEqualToString:AVAudioSessionModeVoiceChat] || [sound.mode isEqualToString:AVAudioSessionModeVideoChat]) {
+    return;
+  }
+  NSError *problem = nil;
+  // The speaker, not the earpiece; Bluetooth headphones keep their music
+  // quality, and the phone's own microphone records.
+  AVAudioSessionCategoryOptions wanted = AVAudioSessionCategoryOptionMixWithOthers | AVAudioSessionCategoryOptionDefaultToSpeaker | AVAudioSessionCategoryOptionAllowBluetoothA2DP;
+  // Only when it is not so already. Set again while the microphone is open,
+  // iOS puts the category on first and the mixing after it, and in between
+  // stops the music for good (the iPhone's own log, 2026-12-31).
+  BOOL already = [sound.category isEqualToString:AVAudioSessionCategoryPlayAndRecord]
+      && [sound.mode isEqualToString:AVAudioSessionModeVideoRecording]
+      && (sound.categoryOptions & wanted) == wanted;
+  if (!already) {
+    [sound setCategory:AVAudioSessionCategoryPlayAndRecord
+                  mode:AVAudioSessionModeVideoRecording
+               options:wanted
+                 error:&problem];
+  }
+  if (problem == nil) {
+    [sound setActive:YES error:&problem];
+  }
+  if (problem != nil) {
+    NSLog(@"camera sound: %@", problem.localizedDescription);
+  }
+}
+
 /// Setup audio channel to record audio
 - (void)setUpCaptureSessionForAudioError:(nonnull void (^)(NSError *))error {
+  [self mixWithOtherSound];
   NSError *audioError = nil;
   // Create a device input with the device and add it to the session.
   // Setup the audio input.

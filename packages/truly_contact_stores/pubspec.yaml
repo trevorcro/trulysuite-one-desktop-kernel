@@ -28,6 +28,8 @@ dependencies:
     path: ../truly_api_client
   truly_account:
     path: ../truly_account
+  truly_sign_in:
+    path: ../truly_sign_in
   # Automatic backup's switch and when it last ran.
   shared_preferences: ^2.5.5
 

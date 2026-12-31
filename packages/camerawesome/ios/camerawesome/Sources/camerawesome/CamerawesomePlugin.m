@@ -8,6 +8,7 @@
 #import "CaptureModeUtils.h"
 #import "FlashModeUtils.h"
 #import "AnalysisController.h"
+#import <AudioToolbox/AudioToolbox.h>
 
 FlutterEventSink orientationEventSink;
 FlutterEventSink videoRecordingEventSink;
@@ -61,6 +62,62 @@ FlutterEventSink physicalButtonEventSink;
   
   CameraInterfaceSetup(registrar.messenger, instance);
   AnalysisImageUtilsSetup(registrar.messenger, instance);
+
+  // TRULY PATCH (2026-12-31, PATCHED.md): a photo's own sound, as a system
+  // sound: the session's category is never touched, so music goes on.
+  FlutterMethodChannel *shutter = [FlutterMethodChannel methodChannelWithName:@"camerawesome/shutter_sound"
+                                                              binaryMessenger:[registrar messenger]];
+  __block SystemSoundID shutterSound = 0;
+  // Once an open camera has said its own sound can be turned off, it can.
+  __block BOOL canSilence = NO;
+  [shutter setMethodCallHandler:^(FlutterMethodCall *call, FlutterResult result) {
+    AVCapturePhotoOutput *output = instance.camera.capturePhotoOutput;
+    BOOL known = YES;
+    if (@available(iOS 18.0, *)) {
+      canSilence = canSilence || output.isShutterSoundSuppressionSupported;
+      known = canSilence || output.connections.count > 0;
+    }
+    if ([call.method isEqualToString:@"forced"]) {
+      result(known ? @(!canSilence) : nil);
+    } else if ([call.method isEqualToString:@"load"]) {
+      if (shutterSound != 0) {
+        AudioServicesDisposeSystemSoundID(shutterSound);
+        shutterSound = 0;
+      }
+      NSURL *file = [NSURL fileURLWithPath:call.arguments[@"path"]];
+      SystemSoundID loaded = 0;
+      if (AudioServicesCreateSystemSoundID((__bridge CFURLRef)file, &loaded) == kAudioServicesNoError) {
+        shutterSound = loaded;
+      }
+      result(@(shutterSound != 0));
+    } else if ([call.method isEqualToString:@"play"]) {
+      if (shutterSound == 0 || !canSilence) {
+        result(@NO);
+        return;
+      }
+      // With the microphone open (after a video) iOS mutes system sounds
+      // unless asked not to: asked for this one only.
+      AVAudioSession *session = [AVAudioSession sharedInstance];
+      BOOL ask = NO;
+      if (@available(iOS 13.0, *)) {
+        ask = [session.category isEqualToString:AVAudioSessionCategoryPlayAndRecord]
+            && !session.allowHapticsAndSystemSoundsDuringRecording;
+        if (ask) {
+          [session setAllowHapticsAndSystemSoundsDuringRecording:YES error:nil];
+        }
+      }
+      AudioServicesPlaySystemSoundWithCompletion(shutterSound, ^{
+        if (@available(iOS 13.0, *)) {
+          if (ask) {
+            [session setAllowHapticsAndSystemSoundsDuringRecording:NO error:nil];
+          }
+        }
+      });
+      result(@YES);
+    } else {
+      result(FlutterMethodNotImplemented);
+    }
+  }];
 
   // TRULY PATCH (2026-12-16, PATCHED.md): exposure and white balance held
   // still for the Camera's panoramas ("set" {locked} -> true once applied).

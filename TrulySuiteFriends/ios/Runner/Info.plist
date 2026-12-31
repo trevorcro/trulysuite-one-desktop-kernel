@@ -7,8 +7,20 @@
 	     ShareMedia-<bundle id> link (receive_sharing_intent). -->
 	<key>AppGroupId</key>
 	<string>$(CUSTOM_GROUP_ID)</string>
+	<!-- A Truly Suite Launcher opens the app by this link, its own id
+	     (2026-12-30). Flutter is kept from taking the link as a page. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>CFBundleURLTypes</key>
 	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.trulysuite.friends</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.trulysuite.friends</string>
+			</array>
+		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>

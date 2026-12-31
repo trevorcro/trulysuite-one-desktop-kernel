@@ -33,13 +33,7 @@ typedef void(^OnVideoWriterSetup)(void);
 @property(readonly, nonatomic) AVAssetWriterInput *videoWriterInput;
 @property(readonly, nonatomic) AVAssetWriterInput *audioWriterInput;
 @property(readonly, nonatomic) AVAssetWriterInputPixelBufferAdaptor *videoAdaptor;
-@property(readonly, nonatomic) bool videoIsDisconnected;
-@property(readonly, nonatomic) bool audioIsDisconnected;
 @property(readonly, nonatomic) CGSize previewSize;
-@property(assign, nonatomic) CMTime lastVideoSampleTime;
-@property(assign, nonatomic) CMTime lastAudioSampleTime;
-@property(assign, nonatomic) CMTime videoTimeOffset;
-@property(assign, nonatomic) CMTime audioTimeOffset;
 
 - (instancetype)init;
 - (void)recordVideoAtPath:(NSString *)path captureDevice:(AVCaptureDevice *)device orientation:(NSInteger)orientation audioSetupCallback:(OnAudioSetup)audioSetupCallback videoWriterCallback:(OnVideoWriterSetup)videoWriterCallback options:(CupertinoVideoOptions *)options quality:(VideoRecordingQuality)quality completion:(nonnull void (^)(FlutterError * _Nullable))completion;
@@ -49,8 +43,8 @@ typedef void(^OnVideoWriterSetup)(void);
 - (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection captureVideoOutput:(AVCaptureVideoDataOutput *)captureVideoOutput;
 - (void)setIsAudioEnabled:(bool)isAudioEnabled;
 - (void)setIsAudioSetup:(bool)isAudioSetup;
-- (void)setVideoIsDisconnected:(bool)videoIsDisconnected;
-- (void)setAudioIsDisconnected:(bool)audioIsDisconnected;
+/// TRULY PATCH: the camera switched while recording, into the same video.
+- (void)switchedToDevice:(AVCaptureDevice *)device front:(bool)front;
 - (void)setPreviewSize:(CGSize)previewSize;
 
 @end

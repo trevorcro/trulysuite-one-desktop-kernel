@@ -21,6 +21,8 @@ dependencies:
   # (ApiClient, re-exported from truly_api_client).
   truly_account:
     path: ../truly_account
+  truly_sign_in:
+    path: ../truly_sign_in
   # The notes, kept on the device.
   shared_preferences: ^2.5.6
   # Scanned and signed documents (the user asked, 2026-12-06: "scan and

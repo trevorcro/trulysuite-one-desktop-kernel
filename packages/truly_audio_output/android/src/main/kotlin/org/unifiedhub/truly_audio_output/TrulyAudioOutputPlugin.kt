@@ -34,6 +34,9 @@ import io.flutter.plugin.common.MethodChannel
  * "speaker" (the back one), "bluetooth", "wired", "other" or missing when
  * not known, "inputName", a headset's own name, and "headsetLink", "open"
  * or "closed": a Bluetooth headset's voice link.
+ *
+ * Method "outputs" (2026-12-29): SoundOutputs.connected, each {id, kind,
+ * name}; none before Android 9, where no app can play on several.
  * No permission.
  */
 class TrulyAudioOutputPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
@@ -74,7 +77,20 @@ class TrulyAudioOutputPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
         when (call.method) {
             "pick" -> result.success(pick())
             "route" -> result.success(route())
+            "outputs" -> result.success(outputs())
             else -> result.notImplemented()
+        }
+    }
+
+    private fun outputs(): List<Map<String, String>> {
+        val app = context
+        if (app == null || Build.VERSION.SDK_INT < 28) return emptyList()
+        return SoundOutputs.connected(app).map { (id, device) ->
+            mapOf(
+                "id" to id,
+                "kind" to SoundOutputs.kindOf(device),
+                "name" to device.productName.toString(),
+            )
         }
     }
 
@@ -137,28 +153,7 @@ class TrulyAudioOutputPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
         null
     }
 
-    private fun kindOf(device: AudioDeviceInfo): String {
-        val type = device.type
-        if (Build.VERSION.SDK_INT >= 31 &&
-            (type == AudioDeviceInfo.TYPE_BLE_HEADSET || type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
-        ) {
-            return "bluetooth"
-        }
-        return when (type) {
-            AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-            AudioDeviceInfo.TYPE_HEARING_AID -> "bluetooth"
-            AudioDeviceInfo.TYPE_WIRED_HEADSET,
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_USB_HEADSET,
-            AudioDeviceInfo.TYPE_USB_DEVICE -> "wired"
-            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "earpiece"
-            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
-            AudioDeviceInfo.TYPE_BUILTIN_MIC ->
-                if (Build.VERSION.SDK_INT >= 28 && device.address == "back") "speaker" else "earpiece"
-            else -> "other"
-        }
-    }
+    private fun kindOf(device: AudioDeviceInfo): String = SoundOutputs.kindOf(device)
 
     private fun pick(): String {
         val app = context ?: return "none"
