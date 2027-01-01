@@ -1181,6 +1181,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_celebrations:
+    dependency: "direct main"
+    description:
+      path: "../truly_celebrations"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_chat_simple:
     dependency: "direct main"
     description:

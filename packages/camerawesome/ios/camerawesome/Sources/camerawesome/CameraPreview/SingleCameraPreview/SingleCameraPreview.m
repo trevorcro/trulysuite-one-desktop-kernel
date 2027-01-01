@@ -7,11 +7,17 @@
 
 #import "SingleCameraPreview.h"
 #import "CameraMirror.h"
+#import "ExifContainer.h"
+#import "NSData+Exif.h"
+#import <CoreImage/CoreImage.h>
+#import <ImageIO/ImageIO.h>
 
 @implementation SingleCameraPreview {
   dispatch_queue_t _dispatchQueue;
   /// TRULY PATCH: the size the running recording began in.
   NSString *_recordingPreset;
+  /// TRULY PATCH: who waits for the next frame (takeScreenshotAtPath).
+  void (^_screenshotWanted)(CVPixelBufferRef);
 }
 
 - (instancetype)initWithCameraSensor:(PigeonSensorPosition)sensor
@@ -538,6 +544,81 @@
   
 }
 
+/// TRULY PATCH (2026-12-31, PATCHED.md): the next frame of the live picture
+/// written to [path] instead of a photo: no shutter sound on any iPhone. NO
+/// when none comes. Called, and answered, on the main queue.
+- (void)takeScreenshotAtPath:(NSString *)path completion:(void (^)(BOOL))completion {
+  if (_screenshotWanted != nil || !_captureSession.isRunning) {
+    completion(NO);
+    return;
+  }
+  __weak SingleCameraPreview *weakSelf = self;
+  // Answered once only, by the frame or by the time running out.
+  __block BOOL came = NO;
+  _screenshotWanted = ^(CVPixelBufferRef frame) {
+    came = YES;
+    SingleCameraPreview *camera = weakSelf;
+    if (frame == nil || camera == nil) {
+      completion(NO);
+      return;
+    }
+    [camera writeFrame:frame toPath:path completion:completion];
+  };
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    if (came) {
+      return;
+    }
+    SingleCameraPreview *camera = weakSelf;
+    if (camera != nil) {
+      camera->_screenshotWanted = nil;
+    }
+    completion(NO);
+  });
+}
+
+- (void)writeFrame:(CVPixelBufferRef)frame toPath:(NSString *)path completion:(void (^)(BOOL))completion {
+  // The image holds on to the frame. Upright for a phone held upright, and
+  // mirrored already when it is to be: only cut and turned here, as a video
+  // of the same frames is (CameraMirror.h).
+  CIImage *image = [CIImage imageWithCVPixelBuffer:frame];
+  CGFloat ratio = _aspectRatio == Ratio16_9 ? 16.0 / 9.0 : _aspectRatio == Ratio4_3 ? 4.0 / 3.0 : 1.0;
+  CGRect whole = image.extent;
+  CGFloat width = MIN(whole.size.width, round(whole.size.height / ratio));
+  CGFloat height = MIN(whole.size.height, round(whole.size.width * ratio));
+  image = [image imageByCroppingToRect:CGRectMake(floor(CGRectGetMidX(whole) - width / 2),
+                                                  floor(CGRectGetMidY(whole) - height / 2), width, height)];
+  int turns = CameraVideoQuarterTurns((int)_motionController.deviceOrientation,
+                                      _cameraSensorPosition == PigeonSensorPositionFront, _mirrorFrontCamera);
+  if (turns != 0) {
+    image = [image imageByApplyingCGOrientation:turns == 1 ? kCGImagePropertyOrientationRight
+             : turns == -1 ? kCGImagePropertyOrientationLeft : kCGImagePropertyOrientationDown];
+  }
+  ExifContainer *details = [[ExifContainer alloc] init];
+  [details addCreationDate:[NSDate date]];
+  if (_saveGPSLocation) {
+    CLLocation *location = [[CLLocationManager new] location];
+    if (location != nil) {
+      [details addLocation:location];
+    }
+  }
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+    static CIContext *context;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+      context = [CIContext context];
+    });
+    CGColorSpaceRef colours = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    NSData *jpeg = [context JPEGRepresentationOfImage:image
+                                           colorSpace:colours
+                                              options:@{(__bridge CIImageRepresentationOption)kCGImageDestinationLossyCompressionQuality : @0.92}];
+    CGColorSpaceRelease(colours);
+    BOOL saved = jpeg != nil && [[jpeg addExif:details] writeToFile:path atomically:YES];
+    dispatch_async(dispatch_get_main_queue(), ^{
+      completion(saved);
+    });
+  });
+}
+
 # pragma mark - Camera video
 /// Record video into the given path
 - (void)recordVideoAtPath:(NSString *)path completion:(nonnull void (^)(FlutterError * _Nullable))completion {
@@ -699,6 +780,20 @@
 - (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection {
   if (output == _captureVideoOutput) {
     [self.previewTexture updateBuffer:sampleBuffer];
+    // TRULY PATCH (2026-12-31): this frame is the photo (takeScreenshotAtPath).
+    if (_screenshotWanted != nil) {
+      // On the main queue, where it was asked for: after a video, frames come
+      // on another (recordVideoAtPath).
+      CVPixelBufferRef frame = CVPixelBufferRetain(CMSampleBufferGetImageBuffer(sampleBuffer));
+      dispatch_async(dispatch_get_main_queue(), ^{
+        void (^wanted)(CVPixelBufferRef) = self->_screenshotWanted;
+        self->_screenshotWanted = nil;
+        if (wanted != nil) {
+          wanted(frame);
+        }
+        CVPixelBufferRelease(frame);
+      });
+    }
     if (_onPreviewFrameAvailable) {
       _onPreviewFrameAvailable();
     }

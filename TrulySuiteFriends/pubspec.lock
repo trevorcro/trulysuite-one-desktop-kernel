@@ -1866,6 +1866,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_celebrations:
+    dependency: transitive
+    description:
+      path: "../packages/truly_celebrations"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_chat_advanced:
     dependency: transitive
     description:

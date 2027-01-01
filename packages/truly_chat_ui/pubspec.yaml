@@ -14,6 +14,9 @@ dependencies:
     path: ../truly_chat_simple
   truly_ui:
     path: ../truly_ui
+  # Fireworks, balloons or a Christmas tree behind the messages (2026-12-31).
+  truly_celebrations:
+    path: ../truly_celebrations
   # A location bubble's address, Copy and directions (2026-11-03): no
   # permission, unlike truly_map.
   truly_places:

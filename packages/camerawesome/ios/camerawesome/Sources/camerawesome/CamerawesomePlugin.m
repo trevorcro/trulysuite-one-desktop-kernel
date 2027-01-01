@@ -78,7 +78,9 @@ FlutterEventSink physicalButtonEventSink;
       known = canSilence || output.connections.count > 0;
     }
     if ([call.method isEqualToString:@"forced"]) {
-      result(known ? @(!canSilence) : nil);
+      // Not @(!canSilence): in Objective-C that is the number 1, no yes or
+      // no to Dart, which threw on it (2026-12-31).
+      result(known ? (canSilence ? @NO : @YES) : nil);
     } else if ([call.method isEqualToString:@"load"]) {
       if (shutterSound != 0) {
         AudioServicesDisposeSystemSoundID(shutterSound);
@@ -89,7 +91,7 @@ FlutterEventSink physicalButtonEventSink;
       if (AudioServicesCreateSystemSoundID((__bridge CFURLRef)file, &loaded) == kAudioServicesNoError) {
         shutterSound = loaded;
       }
-      result(@(shutterSound != 0));
+      result(shutterSound != 0 ? @YES : @NO);
     } else if ([call.method isEqualToString:@"play"]) {
       if (shutterSound == 0 || !canSilence) {
         result(@NO);
@@ -117,6 +119,25 @@ FlutterEventSink physicalButtonEventSink;
     } else {
       result(FlutterMethodNotImplemented);
     }
+  }];
+
+  // TRULY PATCH (2026-12-31, PATCHED.md): the live picture as a photo.
+  FlutterMethodChannel *screenshot = [FlutterMethodChannel methodChannelWithName:@"camerawesome/screenshot"
+                                                                 binaryMessenger:[registrar messenger]];
+  [screenshot setMethodCallHandler:^(FlutterMethodCall *call, FlutterResult result) {
+    if (![call.method isEqualToString:@"take"]) {
+      result(FlutterMethodNotImplemented);
+      return;
+    }
+    SingleCameraPreview *camera = instance.camera;
+    NSString *path = call.arguments[@"path"];
+    if (camera == nil || ![path isKindOfClass:[NSString class]]) {
+      result(@NO);
+      return;
+    }
+    [camera takeScreenshotAtPath:path completion:^(BOOL saved) {
+      result(saved ? @YES : @NO);
+    }];
   }];
 
   // TRULY PATCH (2026-12-16, PATCHED.md): exposure and white balance held
